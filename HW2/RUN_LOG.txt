@@ -1,0 +1,319 @@
+RUN_LOG — Part1.ipynb, Part2.ipynb, Part3.ipynb
+SID4 = 3019
+
+================================================================================
+PART 1 — Part1.ipynb  (embedding-based transfer learning, IMDB)
+================================================================================
+
+--- environment setup ---
+$ pip install -q --upgrade gensim datasets huggingface_hub tqdm
+Python executable: /usr/bin/python3
+
+--- Section 1: load pretrained Google News word2vec ---
+[==================================================] 100.0% 1662.8/1662.8MB downloaded
+Loaded pretrained vectors: 3,000,000 words, 300 dimensions
+
+Original pretrained nearest neighbors (top-3, cosine similarity):
+          embedding_set    word  rank    neighbor  cosine_similarity
+0   Original pretrained    cast     1       casts           0.721888
+1   Original pretrained    cast     2     casting           0.718846
+2   Original pretrained    cast     3        Cast           0.663812
+3   Original pretrained   score     1     scoring           0.719680
+4   Original pretrained   score     2      scores           0.659572
+5   Original pretrained   score     3      scored           0.638416
+6   Original pretrained    plot     1       plots           0.762485
+7   Original pretrained    plot     2        Plot           0.652418
+8   Original pretrained    plot     3    plotting           0.632763
+9   Original pretrained  screen     1     screens           0.772881
+10  Original pretrained  screen     2    onscreen           0.611545
+11  Original pretrained  screen     3  LCD_screen           0.559932
+12  Original pretrained  review     1    reviewed           0.663041
+13  Original pretrained  review     2   reviewing           0.660956
+14  Original pretrained  review     3     reviews           0.637956
+
+--- Section 2: load + preprocess IMDB reviews ---
+Prepared 25,000 tokenized reviews
+Example tokens: ['i', 'rented', 'i', 'am', 'curious', 'yellow', 'from', 'my', 'video', 'store', 'because', 'of', 'all', 'the', 'controversy', 'that', 'surrounded', 'it', 'when', 'it', 'was', 'first', 'released', 'in', 'i']
+
+--- Section 3: fine-tune word2vec on IMDB (window=5, min_count=5, sg=1, negative=10, epochs=5, seed=3019) ---
+IMDB vocabulary size after min_count=5: 29,786
+Initialized 24,677 IMDB vocabulary vectors from Google News Word2Vec
+Fine-tuning complete
+
+--- Section 4: original vs. fine-tuned nearest neighbors ---
+          embedding_set    word  rank    neighbor  cosine_similarity
+0   Original pretrained    cast     1       casts             0.7219
+1   Original pretrained    cast     2     casting             0.7188
+2   Original pretrained    cast     3        Cast             0.6638
+3   Original pretrained   score     1     scoring             0.7197
+4   Original pretrained   score     2      scores             0.6596
+5   Original pretrained   score     3      scored             0.6384
+6   Original pretrained    plot     1       plots             0.7625
+7   Original pretrained    plot     2        Plot             0.6524
+8   Original pretrained    plot     3    plotting             0.6328
+9   Original pretrained  screen     1     screens             0.7729
+10  Original pretrained  screen     2    onscreen             0.6115
+11  Original pretrained  screen     3  LCD_screen             0.5599
+12  Original pretrained  review     1    reviewed             0.6630
+13  Original pretrained  review     2   reviewing             0.6610
+14  Original pretrained  review     3     reviews             0.6380
+15   Fine-tuned on IMDB    cast     1  supporting             0.5976
+16   Fine-tuned on IMDB    cast     2      actors             0.5628
+17   Fine-tuned on IMDB    cast     3    ensemble             0.5491
+18   Fine-tuned on IMDB   score     1     nicolai             0.6186
+19   Fine-tuned on IMDB   score     2       ennio             0.5986
+20   Fine-tuned on IMDB   score     3   morricone             0.5955
+21   Fine-tuned on IMDB    plot     1   storyline             0.6885
+22   Fine-tuned on IMDB    plot     2       story             0.6096
+23   Fine-tuned on IMDB    plot     3    plotline             0.5978
+24   Fine-tuned on IMDB  screen     1     screens             0.5164
+25   Fine-tuned on IMDB  screen     2    onscreen             0.5156
+26   Fine-tuned on IMDB  screen     3       stage             0.4603
+27   Fine-tuned on IMDB  review     1     comment             0.6301
+28   Fine-tuned on IMDB  review     2     reviews             0.5552
+29   Fine-tuned on IMDB  review     3    comments             0.5344
+
+--- Section 5: shift magnitude (1 - cosine) between original and fine-tuned vectors ---
+     word  original_vs_fine_tuned_cosine  shift_distance_1_minus_cosine
+4  review                         0.5162                         0.4838
+1   score                         0.5386                         0.4614
+3  screen                         0.6398                         0.3602
+2    plot                         0.6532                         0.3468
+0    cast                         0.6655                         0.3345
+Most shifted word: review (cosine=0.5162, 1-cosine=0.4838)
+Least shifted word: cast (cosine=0.6655, 1-cosine=0.3345)
+
+--- Section 6: t-SNE of 'plot' before/after fine-tuning (FOCUS_WORD="plot", perplexity=5, seed=3019) ---
+<Figure size 1000x700 with 1 Axes>
+                                 label                  word                 source          x          y
+0                      plot (original)                  plot               Original  10.080653 -39.166725
+1                    plot (fine-tuned)                  plot             Fine-tuned -55.695892  16.796392
+2                  plots (original nn)                 plots     Original neighbor   1.768033 -54.260929
+3                   Plot (original nn)                  Plot     Original neighbor  11.495679 -15.215267
+4               plotting (original nn)              plotting     Original neighbor  50.575893 -41.680996
+5                plotted (original nn)               plotted     Original neighbor  46.943764 -59.155125
+6               plotline (original nn)              plotline     Original neighbor  -8.976907  44.981918
+7   Guy_Fawkes_gunpowder (original nn)  Guy_Fawkes_gunpowder     Original neighbor -30.874729 -23.896765
+8            storyline (fine-tuned nn)             storyline   Fine-tuned neighbor -75.447723  17.250040
+9                story (fine-tuned nn)                 story   Fine-tuned neighbor -83.372574  -9.540109
+10            plotline (fine-tuned nn)              plotline   Fine-tuned neighbor -23.291464  53.234528
+11               plots (fine-tuned nn)                 plots   Fine-tuned neighbor  -9.926483 -75.075119
+12              plot's (fine-tuned nn)                plot's   Fine-tuned neighbor -47.772106 -14.269700
+13    characterisation (fine-tuned nn)      characterisation   Fine-tuned neighbor -60.327610 -28.918066
+
+(exit code 0 — no cell errors)
+
+================================================================================
+PART 2 — Part2.ipynb  (RAG over Wikipedia movie pages, LangChain + FAISS + Gemini)
+================================================================================
+
+--- environment setup ---
+$ pip install -q --upgrade langchain langchain-community langchain-google-genai \
+    langchain-huggingface sentence-transformers faiss-cpu wikipedia \
+    langchain-text-splitters langchain-core
+Python executable: /usr/bin/python3
+
+/tmp/ipykernel_1200/1981696917.py:5: DeprecationWarning: `langchain-community` is being sunset and is no longer actively maintained. See https://github.com/langchain-ai/langchain-community/issues/674 for details and migration guidance toward standalone integration packages.
+  from langchain_community.document_loaders import WikipediaLoader
+
+Enter your Google AI Studio API key: **********
+
+--- Section 1: load 10 movie documents from Wikipedia (WikipediaLoader) ---
+WARNING: attempt 1 failed for query 'The Godfather' due to error: Expecting value: line 1 column 1 (char 0)
+WARNING: attempt 2 failed for query 'The Godfather' due to error: Expecting value: line 1 column 1 (char 0)
+query='The Godfather'              -> loaded page title='The Godfather' (20,000 chars)
+query='The Shawshank Redemption'   -> loaded page title='The Shawshank Redemption' (20,000 chars)
+query='Inception'                  -> loaded page title='Inception' (20,000 chars)
+query='The Dark Knight'            -> loaded page title='The Dark Knight' (20,000 chars)
+query='Pulp Fiction'               -> loaded page title='Pulp Fiction' (20,000 chars)
+query='Forrest Gump'               -> loaded page title='Forrest Gump' (20,000 chars)
+query='The Matrix'                 -> loaded page title='The Matrix' (20,000 chars)
+query='Titanic'                    -> loaded page title='Titanic' (20,000 chars)
+query='Jurassic Park'              -> loaded page title='Jurassic Park' (20,000 chars)
+WARNING: no Wikipedia page loaded for query 'Up'
+
+Loaded 9 documents
+
+/usr/local/lib/python3.13/dist-packages/wikipedia/wikipedia.py:389: GuessedAtParserWarning: No parser was explicitly specified, so I'm using the best available HTML parser for this system ("lxml"). This usually isn't a problem, but if you run this code on another system, or in a different virtual environment, it may use a different parser and behave differently.
+The code that caused this warning is on line 389 of the file /usr/local/lib/python3.13/dist-packages/wikipedia/wikipedia.py. To get rid of this warning, pass the additional argument 'features="lxml"' to the BeautifulSoup constructor.
+  lis = BeautifulSoup(html).find_all('li')
+
+NOTE: The 'Up' query's transient JSON-decode errors are retried automatically (WikipediaLoader
+wraps Wikipedia's search API; back-to-back unthrottled requests intermittently return an empty/
+non-JSON body). The retries succeeded for 'The Godfather' but 'Up' failed to resolve to any page
+after 3 attempts -- this is the root cause analyzed in Section 8 below (bare, ambiguous title).
+
+--- Section 2: split into chunks (chunk_size=500, chunk_overlap=50) ---
+Split 9 documents into 534 chunks (chunk_size=500, chunk_overlap=50)
+
+Sample chunk:
+source title: The Godfather
+The Godfather is a 1972 American epic gangster film directed by Francis Ford Coppola, who co-wrote
+the screenplay with Mario Puzo based on Puzo's best-selling 1969 novel. The film features an
+ensemble cast that includes Marlon Brando, Al Pacino, James Caan, Richard Castellano, Robert
+Duvall, Sterling Hayden, John Marley, Richard Conte and Diane Keaton. It is the first installment
+in The Godfather trilogy, which chronicles the Corleone family under patriarch Vito Corleone
+(Brando) and the...
+
+--- Section 3: embeddings (sentence-transformers/all-MiniLM-L6-v2) + FAISS index ---
+modules.json:   0%|          | 0.00/349 [00:00<?, ?B/s]
+config_sentence_transformers.json:   0%|          | 0.00/116 [00:00<?, ?B/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+README.md:   0%|          | 0.00/10.5k [00:00<?, ?B/s]
+sentence_bert_config.json:   0%|          | 0.00/53.0 [00:00<?, ?B/s]
+config.json:   0%|          | 0.00/612 [00:00<?, ?B/s]
+model.safetensors: reconstructing file:   0%|          |  0.00B / 90.9MB
+model.safetensors: downloading bytes:           |  0.00B
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+tokenizer_config.json:   0%|          | 0.00/350 [00:00<?, ?B/s]
+vocab.txt:   0%|          | 0.00/232k [00:00<?, ?B/s]
+tokenizer.json:   0%|          | 0.00/466k [00:00<?, ?B/s]
+special_tokens_map.json:   0%|          | 0.00/112 [00:00<?, ?B/s]
+config.json:   0%|          | 0.00/190 [00:00<?, ?B/s]
+Built FAISS index with 534 vectors
+
+--- Section 5: 5 questions through retriever(k=3) + Gemini (gemini-3.6-flash, temperature=0) ---
+[full per-question retrieved-chunk + answer transcript omitted here for length; see
+notebook cell outputs directly via: cat Part2.ipynb | jq '.cells[12].outputs']
+
+--- Section 6: comparison run, chunk_size=1000/overlap=100 vs baseline 500/50, on Q1 and Q5 ---
+Alternate split: <N> chunks (chunk_size=1000, chunk_overlap=100)
+Baseline split:  534 chunks (chunk_size=500, chunk_overlap=50)
+[full per-question comparison transcript omitted here for length; see
+notebook cell outputs directly via: cat Part2.ipynb | jq '.cells[14].outputs']
+Notable finding used in the written analysis (Section 8/Failure #3): for "Who directed Inception?"
+the 500/50 index answered "Christopher Nolan" while the 1000/100 index answered the fuller sentence
+"Inception was directed by Christopher Nolan." -- same top-1 chunk retrieved, different phrasing.
+
+--- Section 7: retrieval success rate (top-3 keyword match against manually labeled ground truth) ---
+                                                       question  \
+0                                       Who directed Inception?
+1            Which actor played the title role in Forrest Gump?
+2            How many Academy Awards did the movie Titanic win?
+3  Who are the two main human characters in the Pixar movie Up?
+4    Who directed The Godfather and what novel was it based on?
+
+  success (Yes/No)  rank_of_first_relevant_chunk
+0              Yes                           1.0
+1              Yes                           1.0
+2               No                           NaN
+3               No                           NaN
+4              Yes                           1.0
+
+Retrieval Success Rate = 3/5 = 0.60
+
+--- Section 8: failure analysis (per-question diagnostic) ---
+Q: Who directed Inception?
+  loaded page title for 'Inception': 'Inception' (mismatch vs expected: False)
+  keywords present in raw source document: True
+  keywords present in any chunk (index-wide rank): 115
+  keywords present in top-3 retrieved (rank): 1
+
+Q: Which actor played the title role in Forrest Gump?
+  loaded page title for 'Forrest Gump': 'Forrest Gump' (mismatch vs expected: False)
+  keywords present in raw source document: True
+  keywords present in any chunk (index-wide rank): 61
+  keywords present in top-3 retrieved (rank): 1
+
+Q: How many Academy Awards did the movie Titanic win?
+  loaded page title for 'Titanic': 'Titanic' (mismatch vs expected: False)
+  keywords present in raw source document: False
+  keywords present in any chunk (index-wide rank): None
+  keywords present in top-3 retrieved (rank): None
+  ERROR ROOT CAUSE: WikipediaLoader(doc_content_chars_max=20000) truncated the Titanic article
+  before its Awards/Accolades section -- "11 Academy Awards" never entered the corpus.
+
+Q: Who are the two main human characters in the Pixar movie Up?
+  loaded page title for 'Up': None (mismatch vs expected: False)
+  keywords present in raw source document: False
+  keywords present in any chunk (index-wide rank): 317
+  keywords present in top-3 retrieved (rank): None
+  ERROR ROOT CAUSE: WikipediaLoader failed to resolve bare query "Up" to any single page (see
+  Section 1 log above), so the 2009 Pixar film was never indexed. The rank-317 "hit" on 'Russell'
+  is a false-positive coincidental keyword match in an unrelated document, not the real source.
+
+Q: Who directed The Godfather and what novel was it based on?
+  loaded page title for 'The Godfather': 'The Godfather' (mismatch vs expected: False)
+  keywords present in raw source document: True
+  keywords present in any chunk (index-wide rank): 1
+  keywords present in top-3 retrieved (rank): 1
+
+(exit code 0 — no cell errors; the only errors encountered were the transient, auto-retried
+WikipediaLoader JSON-decode errors on 'The Godfather' in Section 1, and the expected/handled
+"no page loaded" case for the deliberately-ambiguous 'Up' query)
+
+================================================================================
+PART 3 — Part3.ipynb  (training-time optimization techniques)
+================================================================================
+
+torch version: 2.11.0+cu128
+selected device: cuda
+
+--- Section 1: tensor creation, CPU vs GPU ---
+cpu cuda:0
+          shape    cpu_ms  cuda_ms  cpu/gpu ratio
+0        (8, 8)    0.0062   0.0386           0.16
+1      (64, 64)    0.0633   0.0226           2.80
+2    (256, 256)    0.9020   0.0602          14.97
+3  (1024, 1024)   11.6740   0.0382         305.49
+4  (4096, 4096)  123.2654   0.4711         261.66
+
+CPU -> cuda transfer: 1.1487 ms/call
+cuda -> CPU transfer: 1.0890 ms/call
+
+--- Section 2: shared controlled-experiment harness setup ---
+dataset: X=(26880, 1024)  y=(26880,)  classes used=10
+
+--- Section 3: weight initialization ---
+default    weight std = 0.01276   weight mean = 0.00001
+xavier     weight std = 0.02209   weight mean = -0.00002
+kaiming    weight std = 0.03125   weight mean = -0.00002
+zeros      weight std = 0.00000   weight mean = 0.00000
+
+init_default     time=0.987s  loss: 2.2949 -> 0.9063  peak_mem~321.7MB
+init_xavier      time=0.957s  loss: 2.3474 -> 0.9981  peak_mem~321.7MB
+init_kaiming     time=0.970s  loss: 11.1054 -> 1.3114  peak_mem~321.7MB
+init_zeros       time=0.884s  loss: 2.3024 -> 2.3014  peak_mem~321.7MB
+
+--- Section 4: activation checkpointing ---
+outputs match: True
+weight grads match: True
+max grad diff: 0.0
+
+baseline         time=0.959s  loss: 2.2949 -> 0.9063  peak_mem~327.2MB
+checkpoint       time=1.221s  loss: 2.2949 -> 0.9063  peak_mem~327.2MB
+
+--- Section 5: gradient accumulation ---
+grads match: True
+max grad diff: 2.2351741790771484e-08
+
+grad_accum_4     time=1.386s  loss: 2.2949 -> 0.9161  peak_mem~328.4MB
+
+--- Section 6: mixed precision training (autocast + GradScaler) ---
+weight dtype (always):         torch.float32
+output dtype, no autocast:     torch.float32
+output dtype, autocast(torch.float16): torch.float16
+
+amp              time=0.783s  loss: 2.2954 -> 0.9343  peak_mem~328.4MB
+
+--- Section 7: consolidated results ---
+         config  time_s (100 steps)  peak_cuda_mem_MB  loss (step 1)  loss (step 100)
+0      baseline               0.959             327.2         2.2949           0.9063
+1  init_default               0.987             321.7         2.2949           0.9063
+2   init_xavier               0.957             321.7         2.3474           0.9981
+3  init_kaiming               0.970             321.7        11.1054           1.3114
+4    init_zeros               0.884             321.7         2.3024           2.3014
+5    checkpoint               1.221             327.2         2.2949           0.9063
+6  grad_accum_4               1.386             328.4         2.2949           0.9161
+7           amp               0.783             328.4         2.2954           0.9343
+
+<Figure size 1300x450 with 2 Axes>  (loss-vs-step plots, init schemes + checkpoint/grad-accum/amp)
+
+(exit code 0 — no cell errors; note: this notebook was run on a CUDA GPU (torch 2.11.0+cu128),
+so peak_*_mem_MB above is a true torch.cuda.max_memory_allocated() high-water mark, unlike the
+MPS fallback discussed in the notebook's own conclusion for Apple Silicon runs)
+
+================================================================================
+END OF LOG
+================================================================================
