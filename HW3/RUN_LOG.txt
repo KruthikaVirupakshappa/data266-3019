@@ -1,0 +1,260 @@
+RUN_LOG — HW3.ipynb
+SID4 = 3019
+Environment: Google Colab, Python 3.13, GPU runtime (T4)
+
+NOTE ON TIMESTAMPS: Colab's .ipynb execution metadata does not record a wall-clock
+timestamp per cell (only a sequential `execution_count`). No per-line timestamps are
+therefore available; execution order below is exactly the `execution_count` order
+stored in HW3.ipynb (1..34, no gaps, no re-runs, no skipped cells), and the file's
+last-modified timestamp is 2026-09-13 15:39:33 local time, which is used below as the
+single reference timestamp for the successful run.
+
+================================================================================
+TROUBLESHOOTING HISTORY — prior failed attempts before the successful run below
+================================================================================
+
+--- Attempt 1: per-minute rate limit (model: gemini-3.6-flash) ---
+UserWarning: Model 'gemini-3.6-flash' uses fixed sampling defaults; the sampling
+parameter(s) temperature will be ignored.
+...
+ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded
+your current quota, please check your plan and billing details. ... Quota exceeded for
+metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 5,
+model: gemini-3.6-flash\nPlease retry in 25.530308ms.', 'status': 'RESOURCE_EXHAUSTED', ...
+'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaValue': '5'}]}}
+GoogleRateLimitError: Error calling model 'gemini-3.6-flash' (RESOURCE_EXHAUSTED): ...
+CAUSE: the notebook's ask() helper made 12 back-to-back Gemini calls with no delay
+between them; the free tier allows only 5 requests/minute for gemini-3.6-flash.
+FIX APPLIED: added retry-with-backoff and a ~13s pause after every successful call in
+get_completion()/ask() to stay under 5 req/min.
+
+--- Attempt 2: per-day quota (model: gemini-3.6-flash) ---
+Rate limited (attempt 1/6) - waiting 20s before retrying...
+Rate limited (attempt 2/6) - waiting 30s before retrying...
+Rate limited (attempt 3/6) - waiting 45s before retrying...
+Rate limited (attempt 4/6) - waiting 60s before retrying...
+Rate limited (attempt 5/6) - waiting 60s before retrying...
+ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded
+your current quota ... Quota exceeded for metric:
+generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model:
+gemini-3.6-flash\nPlease retry in 56.64396502s.', 'status': 'RESOURCE_EXHAUSTED', ...
+'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaValue': '20'}]}}
+GoogleRateLimitError: Error calling model 'gemini-3.6-flash' (RESOURCE_EXHAUSTED): ...
+CAUSE: gemini-3.6-flash's free tier is additionally capped at 20 requests/DAY per
+project; the retries from Attempt 1's fix (plus earlier partial runs) exhausted this
+daily cap. A per-day quota does not reset on a short backoff, so retrying was pointless.
+FIX APPLIED: (1) switched GEMINI_MODEL to "gemini-flash-lite-latest" (separate quota
+bucket, higher free daily limit), (2) made get_completion() detect a "PerDay" quota
+error and fail fast with a clear message instead of burning through retries.
+
+--- Attempt 3: content-shape TypeError (model: gemini-flash-lite-latest) ---
+UserWarning: Model 'gemini-3.6-flash' uses fixed sampling defaults; the sampling
+parameter(s) temperature will be ignored.
+WARNING:google_genai.models:Direct use of automatic function calling (AFC) in
+Models.generate_content is not recommended. ...
+TypeError: Markdown expects text, not [{'type': 'text', 'text': '22', 'extras':
+{'signature': 'EqMFCqAF...'}}]
+CAUSE: this langchain-google-genai version returns response.content as a list of
+content blocks (with a 'text' block plus an internal 'extras.signature' payload) rather
+than a plain string; IPython.display.Markdown() requires a plain string.
+FIX APPLIED: added extract_text() to flatten either a plain string or a list of
+{'type': 'text', 'text': ...} blocks down to plain text before display/return.
+
+Only after all three fixes were applied did the notebook run end-to-end without error;
+the log below is that successful run.
+
+================================================================================
+SUCCESSFUL RUN — HW3.ipynb, top to bottom, no errors (execution_count 1..34)
+================================================================================
+
+--- setup ---
+$ pip install -q --upgrade langchain langchain-core langchain-google-genai
+Python executable: /usr/bin/python3
+
+Enter your Google API key: **********
+[GOOGLE_API_KEY set from user input; GEMINI_MODEL = "gemini-flash-lite-latest"]
+
+================================================================================
+PART A — Prompt Engineering Techniques (12 real LangChain + Gemini calls)
+================================================================================
+
+--- 1) Zero-Shot ---
+
+[1A] prompt: "A store sells notebooks for $3 each and pens for $2 each. If I buy 4
+notebooks and 5 pens, how much do I spend in total? Give only the final number as the
+answer."
+WARNING:google_genai.models:Direct use of automatic function calling (AFC) in
+Models.generate_content is not recommended. Instead, we recommend to use AFC in
+Chat.send_message. Similarly, direct use of AFC in Models.generate_content_stream is
+not recommended. Instead, we recommend to use AFC in Chat.send_message_stream.
+output: 22
+
+[1B] prompt: "Determine whether the following argument is logically valid. ... Answer
+with exactly one word: 'Valid' or 'Invalid'."
+output: Valid
+
+--- 2) Few-Shot ---
+
+[2A] prompt: 4-shot add/remove-quantity word problems, final Q unanswered
+output: 13
+
+[2B] prompt: 3-shot antonym-pair analogies, final analogy unanswered
+output: light
+
+--- 3) Chain-of-Thought ---
+
+[3A] prompt: 1-shot worked-reasoning math exemplar + new tank-volume question
+output:
+The tank starts with 200 liters, loses 50 liters (200 - 50 = 150), gains 80 liters
+(150 + 80 = 230), and loses 20 liters (230 - 20 = 210). Total = 210 liters. The answer
+is 210.
+
+[3B] prompt: 1-shot worked-reasoning syllogism exemplar + new mammal/dog question
+output:
+A dog is a mammal (given). All mammals are warm-blooded (given). Since a dog is a
+mammal, a dog is warm-blooded. The answer is Yes.
+
+--- 4) Zero-Shot Chain-of-Thought ---
+
+[4A] prompt: pencil word problem + "Let's think step by step."
+output:
+Let's break it down step by step:
+1. Start with the initial amount: You started with 20 pencils.
+2. Subtract what you gave to your friend: 20 - 4 = 16 pencils left.
+3. Subtract what you gave to your teacher: 16 - 3 = 13 pencils left.
+4. Add the pencils you bought: 13 + 6 = 19 pencils.
+5. Subtract the pencils you lost: 19 - 2 = 17 pencils.
+You have 17 pencils now.
+
+[4B] prompt: Sam/sister age-ratio algebra puzzle + "Let's think step by step."
+output (TRUNCATED by max_tokens=512 before reaching a final stated answer; algebra
+shown is correct through the last visible line):
+To find Sam's current age, let's break the problem down step by step using algebra.
+Step 1: Define the variables. Let S = Sam's current age, A = sister's current age.
+Step 2: "Sam is twice as old as his sister" -> S = 2A (so A = S/2).
+Step 3: "In 5 years, Sam will be 1.5 times his sister's age" -> S + 5 = 1.5 * (A + 5).
+Step 4: Substitute A = S/2: S + 5 = 1.5 * (S/2 + 5).
+Step 5: Solve for S: S + 5 = (3/2)(S/2 + 5) => S + 5 = (3/4)S + 15/2
+  => S - (3/4)S + 5 = 15/2 => (1/4)S + 5 = 7.5 => (1/4)S = 2.5
+  [output ends here; algebraically S = 10, sister A = 5, but the model never printed
+  this final line before hitting the token limit]
+
+--- 5) Meta-Prompting (same META_TEMPLATE string applied to two different domains) ---
+
+[5A] problem: "A car travels at 50 mph for 2 hours, then at 70 mph for 3 hours. What is
+its average speed for the whole trip?"
+output:
+1. Restate: Find the average speed of a car that drives for 2 hours at 50 mph,
+   followed by 3 hours at 70 mph.
+2. Classify: Arithmetic / Physics word problem (average speed).
+3. Facts: v1=50mph t1=2h; v2=70mph t2=3h; Distance=Speed*Time; AvgSpeed=TotalDist/TotalTime.
+4. Strategy: compute each leg's distance, sum distances, sum times, divide.
+5. Execute: Distance1=100mi, Distance2=210mi, TotalDistance=310mi, TotalTime=5h,
+   AverageSpeed = 310/5 = 62 mph.
+6. Final Answer: 62 mph
+
+[5B] problem: "Alice always tells the truth. Bob always lies. One of them says: 'I am
+Bob.' Who said this, Alice or Bob?"
+output (TRUNCATED by max_tokens=512 before reaching a labeled Final Answer; visible
+self-correction mid-reasoning):
+1. Restate / 2. Classify: Logic / Truth-teller and Liar puzzle / 3. Facts: listed
+correctly / 4. Strategy: test both hypotheses (Alice said it / Bob said it) /
+5. Execute: tested "Suppose Alice said it" -> contradiction found; tested "Suppose Bob
+said it" -> apparent contradiction, then: "Wait, let us re-evaluate carefully. ...
+Correction in execution step: Let us look at the logic again. ... If a person's name is
+Alice, saying 'I am Bob' is a lie. Can Alice tell a lie? No, Alice always tells the
+truth. Therefore, Alice cannot say 'I am Bob.' ... If a" [response ends here, cut off
+mid-sentence by the token limit before a Final Answer line]
+
+--- 6) Tree of Thoughts ---
+
+[6A] prompt: vending-machine 65-cent coin problem, explicit 4-step branch/compare
+instructions (max_tokens=700)
+output:
+Path A (2 quarters, 1 dime, 1 nickel) = 4 coins
+Path B (5 dimes, 3 nickels) = 8 coins
+Path C (1 quarter, 8 nickels) = 9 coins
+Compared all three paths -> Final Answer: 2 quarters, 1 dime, and 1 nickel (4 coins
+total).
+
+[6B] prompt: 3-person bridge-crossing problem (times 1, 2, 5 min), explicit 4-step
+branch/compare instructions (max_tokens=700)
+output:
+Branch 1 (fast+medium cross, medium returns, fast+slow cross) = 2+2+5 = 9 minutes
+Branch 2 (fast+slow cross, fast returns, fast+medium cross) = 5+1+2 = 8 minutes
+Compared both branches -> Final Answer: 8 minutes (Branch 2).
+
+================================================================================
+PART 1 — Scaled Dot-Product Self-Attention (unmasked)
+================================================================================
+
+Using device: cuda
+
+Num tokens: 46
+Tokens: ['neural', 'networks', 'are', 'powerful', 'models', 'for', 'learning',
+'representations', 'from', 'data', 'they', 'consist', 'of', 'layers', 'of',
+'interconnected', 'neurons', 'attention', 'mechanisms', 'allow', 'models', 'to',
+'focus', 'on', 'relevant', 'parts', 'of', 'the', 'input', 'transformers', 'rely',
+'entirely', 'on', 'attention', 'instead', 'of', 'recurrence', 'autoregressive',
+'models', 'generate', 'text', 'one', 'token', 'at', 'a', 'time']
+
+Vocab size: 39
+Vocab: ['a', 'allow', 'are', 'at', 'attention', 'autoregressive', 'consist', 'data',
+'entirely', 'focus', 'for', 'from', 'generate', 'input', 'instead', 'interconnected',
+'layers', 'learning', 'mechanisms', 'models', 'networks', 'neural', 'neurons', 'of',
+'on', 'one', 'parts', 'powerful', 'recurrence', 'relevant', 'rely', 'representations',
+'text', 'the', 'they', 'time', 'to', 'token', 'transformers']
+
+--- training (model_p1: d_model=64, d_k=64, Adam lr=0.005, 800 epochs, unmasked) ---
+Epoch  100 | Loss: 0.4247
+Epoch  200 | Loss: 0.3097
+Epoch  300 | Loss: 0.3088
+Epoch  400 | Loss: 0.3085
+Epoch  500 | Loss: 0.3084
+Epoch  600 | Loss: 0.3083
+Epoch  700 | Loss: 0.3082
+Epoch  800 | Loss: 0.3082
+[loss curve plotted - see notebook cell 51 / Figure 1 in HW3_Findings.docx]
+
+Full sequence length: 46
+attn_unmasked_p1.shape -> torch.Size([1, 46, 46])
+[unmasked attention heatmap plotted - see notebook cell 54 / Figure 2 in
+HW3_Findings.docx]
+
+================================================================================
+PART 2 — Causal Masking for Autoregressive Attention
+================================================================================
+
+--- causal mask sanity check (T=6 example) ---
+tensor([[1, 0, 0, 0, 0, 0],
+        [1, 1, 0, 0, 0, 0],
+        [1, 1, 1, 0, 0, 0],
+        [1, 1, 1, 1, 0, 0],
+        [1, 1, 1, 1, 1, 0],
+        [1, 1, 1, 1, 1, 1]], device='cuda:0', dtype=torch.int32)
+
+--- training (model_p2: d_model=64, d_k=64, Adam lr=0.005, 800 epochs, causal-masked) ---
+Epoch  100 | Loss: 0.3561
+Epoch  200 | Loss: 0.2608
+Epoch  300 | Loss: 0.2602
+Epoch  400 | Loss: 0.2600
+Epoch  500 | Loss: 0.5052
+Epoch  600 | Loss: 0.4511
+Epoch  700 | Loss: 0.4506
+Epoch  800 | Loss: 0.4505
+[loss curve plotted - see notebook cell 61 / Figure 3 in HW3_Findings.docx]
+
+Full sequence length: 46
+[unmasked-for-comparison heatmap plotted - see notebook cell 64 / Figure 4 in
+HW3_Findings.docx]
+[causal-masked heatmap plotted - see notebook cell 65 / Figure 5 in
+HW3_Findings.docx]
+
+--- numerical verification: future-attention leakage ---
+Total attention mass on future positions (should be ~0): 0.0
+Sanity check passed: no attention leaks to the future.
+
+================================================================================
+END OF RUN LOG — no errors in this final run (execution_count 1..34 complete,
+no gaps, no re-executions)
+================================================================================
