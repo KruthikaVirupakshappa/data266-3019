@@ -1,0 +1,61 @@
+=== RUN_LOG — HW2.5 — SID4=3019 — 2026-09-19 18:23:09 ===
+[Part A] Captured nvidia-smi -q -> nvidia_smi_GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb.txt
+[Part A] GPU_NAME=NVIDIA A100-SXM4-40GB GPU_UUID=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb DRIVER=580.82.07 CUDA=13.0 VRAM=40960 MiB POWER_LIMIT=400.00 W
+[Part A] Vendor specs recorded. Source: NVIDIA A100 Tensor Core GPU datasheet (A100-SXM4-40GB): https://www.nvidia.com/en-us/data-center/a100/ ; NVIDIA A100 Tensor Core GPU Architecture whitepaper: https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf
+[Part A] THEORETICAL_PEAK_TFLOPS={'fp32': 19.5, 'tf32': 156.0, 'fp16': 312.0, 'bf16': 312.0} SPEC_BANDWIDTH_GBPS=1555
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=fp32 N=  1024 reps=30 tflops=   14.15 ( 72.6% of peak) ms/iter=   0.152
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=fp32 N=  4096 reps=30 tflops=   17.97 ( 92.1% of peak) ms/iter=   7.649
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=fp32 N=  8192 reps=30 tflops=   19.18 ( 98.4% of peak) ms/iter=  57.312
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=fp32 N= 16384 reps=30 tflops=   19.09 ( 97.9% of peak) ms/iter= 460.749
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=tf32 N=  1024 reps=30 tflops=   65.13 ( 41.7% of peak) ms/iter=   0.033
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=tf32 N=  4096 reps=30 tflops=  131.72 ( 84.4% of peak) ms/iter=   1.043
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=tf32 N=  8192 reps=30 tflops=  130.46 ( 83.6% of peak) ms/iter=   8.428
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=tf32 N= 16384 reps=30 tflops=  124.75 ( 80.0% of peak) ms/iter=  70.509
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=fp16 N=  1024 reps=30 tflops=   84.11 ( 27.0% of peak) ms/iter=   0.026
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=fp16 N=  4096 reps=30 tflops=  268.15 ( 85.9% of peak) ms/iter=   0.513
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=fp16 N=  8192 reps=30 tflops=  261.58 ( 83.8% of peak) ms/iter=   4.203
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=fp16 N= 16384 reps=30 tflops=  266.45 ( 85.4% of peak) ms/iter=  33.013
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=bf16 N=  1024 reps=30 tflops=  106.82 ( 34.2% of peak) ms/iter=   0.020
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=bf16 N=  4096 reps=30 tflops=  269.10 ( 86.2% of peak) ms/iter=   0.511
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=bf16 N=  8192 reps=30 tflops=  268.88 ( 86.2% of peak) ms/iter=   4.089
+[Part B] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb prec=bf16 N= 16384 reps=30 tflops=  270.02 ( 86.5% of peak) ms/iter=  32.576
+[Part B] Lower-precision (FP8) attempt: FP8 attempt failed: RuntimeError: torch._scaled_mm is only supported on CUDA devices with compute capability >= 9.0 or 8.9, or ROCm MI300+
+[Part B] Saved figure part_b_tflops_vs_size.png
+[Part C] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb elementwise_add n=268435456 reps=30 effective_bandwidth=1367.9 GB/s (88.0% of spec 1555 GB/s) ms/iter=2.355
+[Part C] arithmetic_intensity: matmul(N=16384, bf16)=5461.33 FLOP/byte, elementwise_add=0.0833 FLOP/byte, ridge_point=200.64 FLOP/byte
+[Part D] config: batch=4 heads=8 head_dim=64 seq_lens=[512, 1024, 2048, 4096, 8192, 16384, 32768]
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb naive seq=   512 peak_mem=  0.055 GB latency=   0.108 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb naive seq=  1024 peak_mem=  0.166 GB latency=   0.389 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb naive seq=  2048 peak_mem=  0.589 GB latency=   1.441 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb naive seq=  4096 peak_mem=  2.242 GB latency=   6.322 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb naive seq=  8192 peak_mem=  8.768 GB latency=  27.720 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb naive seq= 16384 peak_mem= 34.706 GB latency=  79.377 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb naive seq=32768 OOM: CUDA out of memory. Tried to allocate 64.00 GiB. GPU 0 has a total capacity of 39.49 GiB of which 38.58 GiB is free. Including non-PyTorch memory, this process has 924.00 MiB memory in use. Of the allocated memory 394.13 MiB is allocated by PyTorch, and 13.87 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+[Part D] naive OOM boundary refined: largest_ok=17994 smallest_fail=17995
+[Part D] quadratic fit coefficients (a*S^2 + b*S + c, GB): a=1.280000e-07 b=2.048000e-05 c=1.061734e-02
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb fused seq=   512 peak_mem=  0.021 GB latency=   0.032 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb fused seq=  1024 peak_mem=  0.032 GB latency=   0.071 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb fused seq=  2048 peak_mem=  0.053 GB latency=   0.211 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb fused seq=  4096 peak_mem=  0.095 GB latency=   0.786 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb fused seq=  8192 peak_mem=  0.179 GB latency=   2.923 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb fused seq= 16384 peak_mem=  0.348 GB latency=  11.657 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb fused seq= 32768 peak_mem=  0.686 GB latency=  46.761 ms
+[Part D] fused attention did not OOM within SEQ_LENS -- extend SEQ_LENS to find the boundary.
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb fused seq= 65536 peak_mem=  1.361 GB latency=   187.006 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb fused seq=131072 peak_mem=  2.712 GB latency=   753.780 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb fused seq=262144 peak_mem=  5.413 GB latency=  3025.094 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb fused seq=524288 peak_mem= 10.815 GB latency= 12312.975 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb fused seq=1048576 peak_mem= 21.620 GB latency= 50959.410 ms
+[Part D] GPU=GPU-2f3b2119-19c6-e4dc-3fd2-b5b0f2fa6cdb fused seq=2097152 peak_mem= 34.639 GB latency=209660.219 ms
+[Part D] fused OOM boundary updated after extended sweep: largest_ok=2097152 smallest_fail=none observed
+[Part D] seq=512 speedup=3.35x mem_reduction=2.58x
+[Part D] seq=1024 speedup=5.48x mem_reduction=5.23x
+[Part D] seq=2048 speedup=6.84x mem_reduction=11.16x
+[Part D] seq=4096 speedup=8.05x mem_reduction=23.59x
+[Part D] seq=8192 speedup=9.48x mem_reduction=48.87x
+[Part D] seq=16384 speedup=6.81x mem_reduction=99.66x
+[Part E] Starting 1200s sustained load, sampling every 5s -> thermal_log.csv
+[Part E] Sustained load complete. 14387 throughput samples recorded.
+[Part E] peak_throughput_first_30s=277.32 TFLOPS steady_state_final_5min=263.63 TFLOPS steady_state_pct_of_peak=95.1%
+[Part E] throttle_onset_s=5.1 (baseline_clock=1395 MHz, threshold=95% of baseline)
+[Part F] Wrote METRICS.md with Table HW2.5.1
