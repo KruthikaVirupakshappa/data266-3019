@@ -1,0 +1,176 @@
+==============================================================================
+RUN LOG — Virupakshappa_Kruthika_HW4.ipynb
+==============================================================================
+
+Environment:
+  Python:       3.13.14
+  PyTorch:      2.13.0
+  Device:       cpu
+  Venv:         /Users/Kruthika/Documents/Data266_GenAI/Homework/.venv
+  Kernel:       python3 (data266-homework-venv)
+  Command:      jupyter nbconvert --to notebook --execute --inplace \
+                  --ExecutePreprocessor.timeout=1200 \
+                  --ExecutePreprocessor.kernel_name=python3 \
+                  Virupakshappa_Kruthika_HW4.ipynb
+  Random seed:  3019 (torch.manual_seed / np.random.seed / random.seed)
+  Source data:  shakespeare.txt (1,738 characters, 49-character vocabulary)
+
+This log is generated directly from the per-cell execution timestamps and
+captured stdout that Jupyter recorded in Virupakshappa_Kruthika_HW4.ipynb's cell metadata
+during its most recent full, in-order, top-to-bottom execution (cells ran
+with execution_count 1 through 12, zero errors). Nothing below was typed by
+hand — it is the raw notebook output, timestamped by Jupyter's IOPub channel.
+
+------------------------------------------------------------------------------
+
+[Cell execution_count=1] start=2026-09-19T01:30:15.446199Z  end=2026-09-19T01:30:16.492117Z
+  source (first line): import math
+  [stdout] Device: cpu
+
+[Cell execution_count=2] start=2026-09-19T01:30:16.493699Z  end=2026-09-19T01:30:16.499046Z
+  source (first line): with open("shakespeare.txt", "r", encoding="utf-8") as f:
+  [stdout] Total characters in corpus: 1738
+  [stdout] Vocabulary size: 49
+  [stdout] Vocabulary: 
+  [stdout]  !,.:;?ABCDEHIJLMNORSTUWabcdefghiklmnoprstuvwyz’
+
+[Cell execution_count=3] start=2026-09-19T01:30:16.500357Z  end=2026-09-19T01:30:16.502284Z
+  source (first line): SEQ_LEN = 128
+  [stdout] Number of training examples: 1609
+
+[Cell execution_count=4] start=2026-09-19T01:30:16.503496Z  end=2026-09-19T01:30:16.507211Z
+  source (first line): # Show 2 example input-target pairs, decoded back to text
+  [stdout] --- Example at index 0 ---
+  [stdout] Input : 'ROMEO:\nBut, soft! what light through yonder window breaks?\nIt is the east, and Juliet is the sun.\nArise, fair sun, and kill the '
+  [stdout] Target: 'OMEO:\nBut, soft! what light through yonder window breaks?\nIt is the east, and Juliet is the sun.\nArise, fair sun, and kill the e'
+  [stdout] 
+  [stdout] --- Example at index 500 ---
+  [stdout] Input : ' am too bold, ’tis not to me she speaks:\nTwo of the fairest stars in all the heaven,\nHaving some business, do entreat her eyes\nT'
+  [stdout] Target: 'am too bold, ’tis not to me she speaks:\nTwo of the fairest stars in all the heaven,\nHaving some business, do entreat her eyes\nTo'
+
+[Cell execution_count=5] start=2026-09-19T01:30:16.508445Z  end=2026-09-19T01:30:16.510861Z
+  source (first line): class MultiHeadSelfAttention(nn.Module):
+  (no stdout/stderr output)
+
+[Cell execution_count=6] start=2026-09-19T01:30:16.512096Z  end=2026-09-19T01:30:16.513564Z
+  source (first line): class DecoderBlock(nn.Module):
+  (no stdout/stderr output)
+
+[Cell execution_count=7] start=2026-09-19T01:30:16.514786Z  end=2026-09-19T01:30:16.526240Z
+  source (first line): class GPT(nn.Module):
+  [stdout] Total parameter count: 822,321
+  [stdout] Hidden dimension (d_model): 128
+  [stdout] Number of heads: 4
+  [stdout] Number of layers: 4
+
+[Cell execution_count=8] start=2026-09-19T01:30:16.527595Z  end=2026-09-19T01:30:51.581302Z
+  source (first line): LEARNING_RATE = 3e-4
+  [stdout] Epoch 1/8, Loss: 2.9826
+  [stdout] Epoch 2/8, Loss: 2.4175
+  [stdout] Epoch 3/8, Loss: 2.2538
+  [stdout] Epoch 4/8, Loss: 2.1675
+  [stdout] Epoch 5/8, Loss: 2.0856
+  [stdout] Epoch 6/8, Loss: 1.9914
+  [stdout] Epoch 7/8, Loss: 1.8787
+  [stdout] Epoch 8/8, Loss: 1.7416
+
+[Cell execution_count=9] start=2026-09-19T01:30:51.582963Z  end=2026-09-19T01:30:51.645724Z
+  source (first line): plt.figure(figsize=(6, 4))
+  [display_data] image/png rendered (28704 base64 chars) — training loss plot
+
+[Cell execution_count=10] start=2026-09-19T01:30:51.647173Z  end=2026-09-19T01:30:51.877386Z
+  source (first line): @torch.no_grad()
+  [stdout] === Greedy decoding ===
+  [stdout] ROMEO:
+  [stdout] O:
+  [stdout] O:
+  [stdout] OMEO:
+  [stdout] O:
+  [stdout] O:
+  [stdout] I be I but be I’T:
+  [stdout] T:
+  [stdout] O:
+  [stdout] IET:
+  [stdout] O:
+  [stdout] T:
+  [stdout] OMET:
+  [stdout] T:
+  [stdout] O:
+  [stdout] O: I but but t t but IET:
+  [stdout] T:
+  [stdout] OMET:
+  [stdout] T:
+  [stdout] O:
+  [stdout] T:
+  [stdout] O: my be but but but but but my but t lfamy t lfamy lfanage my lfamy t my thy ne,
+  [stdout] OMy nam
+
+[Cell execution_count=11] start=2026-09-19T01:30:51.878845Z  end=2026-09-19T01:30:52.566434Z
+  source (first line): @torch.no_grad()
+  [stdout] === Temperature = 0.5 ===
+  [stdout] ROMEO:
+  [stdout] 
+  [stdout] OMEOMET:
+  [stdout] What thake at thou thathat that hat bele buth be I spakst nat spuleakern theeakst n t;
+  [stdout] Whothothatho Mont nat bulitis it bulet s t ist buley is bulghy my dy t I’t selonthemy;
+  [stdout] 
+  [stdout] RO:
+  [stdout] Romy tathe
+  [stdout] 
+  [stdout] === Temperature = 1.0 ===
+  [stdout] ROMEO:
+  [stdout] O:
+  [stdout] Reatat har is stheaks bulrne tis it tllf,
+  [stdout] RomechereatheatiET:
+  [stdout] Whathat tt this tho thousthatwhicrs ant m trthichoule my r is,
+  [stdout] Tore t thy blof,
+  [stdout] By doveny thorngend icound kngut;
+  [stdout] Her a? I’Teny ROreor
+  [stdout] 
+  [stdout] === Temperature = 1.5 ===
+  [stdout] ROMEO::
+  [stdout] By byviLIEO?RaAT:
+  [stdout] O, men i I’lt’Tik at t bumbe n bhizen.
+  [stdout] cen aene
+  [stdout] Iulditar putugt omy fwks falses apat inshizhe, icrn,
+  [stdout] Helld is;l inyWh bl ow LIE’t l I’cbut my O;
+  [stdout] 
+  [stdout] JU:
+  [stdout] ROMEvefombcow, n’ms;So.
+  [stdout] Cal IC
+
+[Cell execution_count=12] start=2026-09-19T01:30:52.567921Z  end=2026-09-19T01:30:53.024350Z
+  source (first line): @torch.no_grad()
+  [stdout] === Top-k, k = 3 ===
+  [stdout] ROMEO:
+  [stdout] I theat that thof thy wou thesere spesespendyeyent s
+  [stdout] Totilll Romy theomeomeref,
+  [stdout] ROMET:
+  [stdout] Romeomeou thy athou thy thou at t natou thalffus t t thornoue?
+  [stdout] RO:
+  [stdout] 
+  [stdout] I’ser name totathake, thame nat namer wot wh
+  [stdout] 
+  [stdout] === Top-k, k = 15 ===
+  [stdout] ROMEO:
+  [stdout] O:
+  [stdout] Reatat har is stheaks bulrne tis it tllf,
+  [stdout] RomechereatheatiET:
+  [stdout] Whathat tt this tho thousthatwhicrs ant m trthichoule my r is,
+  [stdout] Tore t thy blof,
+  [stdout] By doveny thorngend icound send t w wengene,
+  [stdout] Hend, win
+
+------------------------------------------------------------------------------
+
+Summary of run outcome:
+  Total code cells executed: 12
+  Errors encountered:         0
+  Exit status:                success (nbconvert completed, notebook saved)
+
+  - Vocabulary size (49), corpus length (1,738 chars)   -> cell execution_count=2
+  - Number of training examples (1,609)                 -> cell execution_count=3
+  - Model parameter count (822,321), d_model/heads/layers -> cell execution_count=7
+  - Per-epoch training loss (2.9826 -> 1.7416)          -> cell execution_count=8
+  - Training loss plot (PNG)                            -> cell execution_count=9
+  - Greedy / temperature / top-k generated samples      -> cell execution_count=10,11,12
