@@ -1,0 +1,316 @@
+==============================================================================
+RUN LOG — Virupakshappa_Kruthika_HW5.ipynb
+==============================================================================
+
+Environment (from notebook metadata and printed output):
+  Platform:     Google Colab, GPU runtime
+  GPU:          NVIDIA T4 (notebook metadata: accelerator=GPU, gpuType=T4)
+  Device:       cuda
+  Python:       3.13 (/usr/local/lib/python3.13/dist-packages)
+  PyTorch:      2.11.0+cu128
+  PEFT:         0.20.0 (from the printed LoraConfig)
+  Setup:        !pip uninstall -y torchao   (Colab's torchao 0.10.0 is rejected by PEFT)
+                !pip install -q peft evaluate rouge_score
+  Command:      Runtime -> Restart session, then Runtime -> Run all
+  Random seed:  3019 (random.seed / np.random.seed / torch.manual_seed; re-seeded
+                before each LoRA model build and each training run)
+  Base model:   google/flan-t5-small
+  Dataset:      neil-code/dialogsum-test
+
+This log is generated directly from the stdout that Colab captured in each code
+cell's outputs during a single in-order, top-to-bottom execution (code cells ran
+with execution_count 1 through 19, zero errors). Colab does not record per-cell
+start/end timestamps in the saved .ipynb, so none are shown; elapsed training
+times below are the ones the notebook itself printed. Download progress bars and
+library warnings are omitted. Nothing below was typed by hand.
+
+------------------------------------------------------------------------------
+
+[Cell execution_count=1]
+  source (first line): SID4  = 3019
+  [stdout] SID4=3019  SEED=3019  SLICE=19  HP_ID=1  CLS_A=9  CLS_B=4
+
+[Cell execution_count=2]
+  source (first line): !pip uninstall -y torchao
+  [stdout] Found existing installation: torchao 0.10.0
+  [stdout] Uninstalling torchao-0.10.0:
+  [stdout]   Successfully uninstalled torchao-0.10.0
+
+[Cell execution_count=3]
+  source (first line): import json
+  [stdout] Device: cuda | torch 2.11.0+cu128
+
+[Cell execution_count=4]
+  source (first line): raw = load_dataset("neil-code/dialogsum-test")
+  [stdout] DatasetDict({
+  [stdout]     train: Dataset({
+  [stdout]         features: ['id', 'dialogue', 'summary', 'topic'],
+  [stdout]         num_rows: 1999
+  [stdout]     })
+  [stdout]     validation: Dataset({
+  [stdout]         features: ['id', 'dialogue', 'summary', 'topic'],
+  [stdout]         num_rows: 499
+  [stdout]     })
+  [stdout]     test: Dataset({
+  [stdout]         features: ['id', 'dialogue', 'summary', 'topic'],
+  [stdout]         num_rows: 499
+  [stdout]     })
+  [stdout] })
+  [stdout] test split: 499 rows -> 167 unique dialogues (references per dialogue: {3: 166, 1: 1})
+  [stdout] train=1000  val=100  demo=2  rouge-eval=100
+
+[Cell execution_count=5]
+  source (first line): # Show 2 processed samples
+  [stdout] =============== Processed sample 1  (id=train_19, topic=work together) ===============
+  [stdout] INPUT:
+  [stdout] Summarize the following conversation.
+  [stdout] #Person1#: So will you come to work with us?
+  [stdout] #Person2#: Can I use my green pad again to write you admiring notes?
+  [stdout] #Person1#: We'll have to negotiate that. It's a possibility.
+  [stdout] #Person2#: You miss me, don't you?
+  [stdout] #Person1#: Don't push your luck, Dave.
+  [stdout] #Person2#: OK, I'm in. When do I start?
+  [stdout] #Person1#: As soon as you can get here. We'll be waiting for you.
+  [stdout] Summary:
+  [stdout] TARGET:
+  [stdout] #Person1# invites Dave to work together, and Dave agrees.
+  [stdout] =============== Processed sample 2  (id=train_20, topic=get dressed) ===============
+  [stdout] INPUT:
+  [stdout] Summarize the following conversation.
+  [stdout] #Person1#: How do you put this seat back? I know there is a lever somewhere.
+  [stdout] #Person2#: What are you doing?
+  [stdout] #Person1#: I'm getting dressed, what does it look like?
+  [stdout] #Person2#: It looks like you are about to get dressed. Did you forget we are in a car on the road?
+  [stdout] #Person1#: I'm good at this. Nobody will see anything.
+  [stdout] #Person2#: Are you kidding? You're going to cause an accident just from people gawking!
+  [stdout] #Person1#: All right, pull over at that service station and I'll dress in the ladies'room.
+  [stdout] #Person2#: That will be my pleasure.
+  [stdout] Summary:
+  [stdout] TARGET:
+  [stdout] #Person1#'s getting dressed in the car, and #Person2# warns her not. #Person1#'ll get dressed at the service station.
+
+[Cell execution_count=6]
+  source (first line): tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+  [stdout] Input tokens : mean=234  p95=429  max=980
+  [stdout] Target tokens: mean=40  p95=72  max=155
+  [stdout] Truncation lengths: input=512, target=128  (2.2% of inputs truncated)
+  [stdout] Dataset({
+  [stdout]     features: ['input_ids', 'attention_mask', 'labels'],
+  [stdout]     num_rows: 1000
+  [stdout] })
+
+[Cell execution_count=7]
+  source (first line): def load_base_model():
+  [stdout] =============== Demo dialogue 1  (id=test_19_1, topic=buying a phone) ===============
+  [stdout] #Person1#: Can I help you?
+  [stdout] #Person2#: I'd like to buy a new mobile phone please.
+  [stdout] #Person1#: Ok, would you like a phone with camera and MP3 player?
+  [stdout] #Person2#: Yes please. And I'd like to be able to make video calls too.
+  [stdout] REFERENCE 1        : #Person1# helps #Person2# to choose a new phone.
+  [stdout] REFERENCE 2        : #Person2# wants to buy a new mobile phone from #Person1#.
+  [stdout] REFERENCE 3        : #Person2# wants to buy a new mobile phone from #Person1#.
+  [stdout] BASELINE (no FT)   : I'd like to buy a new phone with a camera and MP3 player.
+  [stdout] =============== Demo dialogue 2  (id=test_20_1, topic=new job) ===============
+  [stdout] #Person1#: Hey, Frank. I heard you got a new job.
+  [stdout] #Person2#: Yeah, Judy. I will be working for the Post Office. It's not a bad job.
+  [stdout] #Person1#: Is it true that you have a heavy work schedule?
+  [stdout] #Person2#: That's right. I am supposed to work at 5am everyday, and I only get 45 minutes for lunch.
+  [stdout] #Person1#: So, why did you apply for such a demanding job?
+  [stdout] #Person2#: Well, the government offers its employees excellent health insurance benefits.
+  [stdout] #Person1#: Oh, I see. And can your family members utilize the health insurance, too?
+  [stdout] #Person2#: Yeah, that's the best part. All of my children can get free medical care.
+  [stdout] #Person1#: That's a great employment benefit!
+  [stdout] #Person2#: Now you know why I wanted to work for the Post Office!
+  [stdout] REFERENCE 1        : Frank got a new job and is telling Judy not only the heavy schedule but also the benefits of this job.
+  [stdout] REFERENCE 2        : Frank explains to Judy the reason why he took a job at the Post office is that the government offers excellent health insurance benefits for its employees.
+  [stdout] REFERENCE 3        : Frank describes his new job's schedule and insurance at the Post Office to Judy.
+  [stdout] BASELINE (no FT)   : Judy, I'm going to be working for the Post Office.
+  [stdout] Saved -> outputs/baseline_outputs.json
+
+[Cell execution_count=8]
+  source (first line): def build_lora_model(r, alpha, dropout=0.05):
+  [stdout] LoraConfig(task_type=<TaskType.SEQ_2_SEQ_LM: 'SEQ_2_SEQ_LM'>, peft_type=<PeftType.LORA: 'LORA'>, auto_mapping=None, peft_version='0.20.0', base_model_name_or_path='google/flan-t5-small', revision=None, inference_mode=False, r=16, target_modules={'q', 'v'}, exclude_modules=None, lora_alpha=32, lora_dropout=0.05, fan_in_fan_out=False, bias='none', use_rslora=False, modules_to_save=None, init_lora_weights=True, layers_to_transform=None, layers_pattern=None, rank_pattern={}, alpha_pattern={}, megatron_config=None, megatron_core='megatron.core', trainable_token_indices=None, loftq_config={}, eva_config=None, corda_config=None, lora_ga_config=None, use_dora=False, velora_config=None, alora_invocation_tokens=None, use_qalora=False, qalora_group_size=16, monteclora_config=None, layer_replication=None, runtime_config=LoraRuntimeConfig(ephemeral_gpu_offload=False), lora_bias=False, target_parameters=None, use_bdlora=None, arrow_config=None, ensure_weight_tying=False)
+  [stdout] Base model parameters (before LoRA): 76,961,152
+  [stdout] Total parameters (with LoRA)       : 77,649,280
+  [stdout] Trainable parameters (LoRA only)   : 688,128
+  [stdout] Trainable fraction                 : 0.8862%
+  [stdout] trainable params: 688,128 || all params: 77,649,280 || trainable%: 0.8862
+
+[Cell execution_count=9]
+  source (first line): # Where the adapters were attached: list the LoRA modules
+  [stdout] 48 linear layers received LoRA adapters, e.g.:
+  [stdout]    base_model.model.encoder.block.0.layer.0.SelfAttention.q
+  [stdout]    base_model.model.encoder.block.0.layer.0.SelfAttention.v
+  [stdout]    base_model.model.encoder.block.1.layer.0.SelfAttention.q
+  [stdout]    base_model.model.encoder.block.1.layer.0.SelfAttention.v
+  [stdout]    ...
+  [stdout]    base_model.model.decoder.block.7.layer.1.EncDecAttention.q
+  [stdout]    base_model.model.decoder.block.7.layer.1.EncDecAttention.v
+  [stdout] lora_A shape: (16, 512) | lora_B shape: (384, 16) | lora_B all zeros at init: True
+
+[Cell execution_count=10]
+  source (first line): from torch.utils.data import DataLoader
+
+[Cell execution_count=11]
+  source (first line): log_r16 = train_lora(lora_model, tag="r=16")
+  [stdout] [r=16] epoch 0 (before training) | val_loss=2.6284
+  [stdout] [r=16] step   25/375 | train_loss=2.1722 | lr=9.80e-04
+  [stdout] [r=16] step   50/375 | train_loss=1.6417 | lr=9.10e-04
+  [stdout] [r=16] step   75/375 | train_loss=1.5754 | lr=8.40e-04
+  [stdout] [r=16] step  100/375 | train_loss=1.6624 | lr=7.70e-04
+  [stdout] [r=16] step  125/375 | train_loss=1.5725 | lr=7.00e-04
+  [stdout] [r=16] ---- epoch 1 done | val_loss=1.3627 | elapsed=43s
+  [stdout] [r=16] step  150/375 | train_loss=1.5159 | lr=6.30e-04
+  [stdout] [r=16] step  175/375 | train_loss=1.4994 | lr=5.60e-04
+  [stdout] [r=16] step  200/375 | train_loss=1.5245 | lr=4.90e-04
+  [stdout] [r=16] step  225/375 | train_loss=1.4983 | lr=4.20e-04
+  [stdout] [r=16] step  250/375 | train_loss=1.5336 | lr=3.50e-04
+  [stdout] [r=16] ---- epoch 2 done | val_loss=1.3525 | elapsed=75s
+  [stdout] [r=16] step  275/375 | train_loss=1.5137 | lr=2.80e-04
+  [stdout] [r=16] step  300/375 | train_loss=1.4538 | lr=2.10e-04
+  [stdout] [r=16] step  325/375 | train_loss=1.4845 | lr=1.40e-04
+  [stdout] [r=16] step  350/375 | train_loss=1.4404 | lr=7.00e-05
+  [stdout] [r=16] step  375/375 | train_loss=1.4240 | lr=0.00e+00
+  [stdout] [r=16] ---- epoch 3 done | val_loss=1.3220 | elapsed=111s
+  [stdout] [r=16] FINAL training loss (mean of last 25 steps): 1.4240 | final val_loss: 1.3220 | time: 111s
+
+[Cell execution_count=12]
+  source (first line): # Save the fine-tuned LoRA adapters (only the adapter weights + config, not the 77M base weights)
+  [stdout]   README.md                           0.01 MB
+  [stdout]   adapter_config.json                 0.00 MB
+  [stdout]   adapter_model.safetensors           2.77 MB
+  [stdout]   tokenizer.json                      2.42 MB
+  [stdout]   tokenizer_config.json               0.00 MB
+
+[Cell execution_count=13]
+  source (first line): fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4))
+  [stdout] [figure] <Figure size 1200x400 with 2 Axes>
+
+[Cell execution_count=14]
+  source (first line): ft_r16 = PeftModel.from_pretrained(load_base_model(), ADAPTER_R16).merge_and_unload().to(device)
+  [stdout] =============== Demo dialogue 1  (id=test_19_1, topic=buying a phone) ===============
+  [stdout] REFERENCE 1            : #Person1# helps #Person2# to choose a new phone.
+  [stdout] BEFORE (flan-t5-small) : I'd like to buy a new phone with a camera and MP3 player.
+  [stdout] AFTER  (LoRA r=16)     : #Person2# wants to buy a new mobile phone. #Person1# will help #Person2# buy a phone with camera and MP3 player.
+  [stdout] =============== Demo dialogue 2  (id=test_20_1, topic=new job) ===============
+  [stdout] REFERENCE 1            : Frank got a new job and is telling Judy not only the heavy schedule but also the benefits of this job.
+  [stdout] BEFORE (flan-t5-small) : Judy, I'm going to be working for the Post Office.
+  [stdout] AFTER  (LoRA r=16)     : Judy is working for the Post Office. Frank wants to work for the Post Office. Judy thinks it's a good job.
+
+[Cell execution_count=15]
+  source (first line): rouge = evaluate.load("rouge")
+  [stdout]                                                                                                                                        0  \
+  [stdout] dialogue_id                                                                                                                    test_19_1
+  [stdout] reference (1 of 3)                                                                      #Person1# helps #Person2# to choose a new phone.
+  [stdout] before (flan-t5-small)                                                         I'd like to buy a new phone with a camera and MP3 player.
+  [stdout] after (LoRA r=16)       #Person2# wants to buy a new mobile phone. #Person1# will help #Person2# buy a phone with camera and MP3 player.
+  [stdout] len before (words)                                                                                                                    13
+  [stdout] len after (words)                                                                                                                     20
+  [stdout] len reference (words)                                                                                                                  8
+  [stdout]                                                                                                                                  1
+  [stdout] dialogue_id                                                                                                              test_20_1
+  [stdout] reference (1 of 3)          Frank got a new job and is telling Judy not only the heavy schedule but also the benefits of this job.
+  [stdout] before (flan-t5-small)                                                          Judy, I'm going to be working for the Post Office.
+  [stdout] after (LoRA r=16)       Judy is working for the Post Office. Frank wants to work for the Post Office. Judy thinks it's a good job.
+  [stdout] len before (words)                                                                                                              10
+  [stdout] len after (words)                                                                                                               21
+  [stdout] len reference (words)                                                                                                           21
+  [stdout] ROUGE on the 2 demo dialogues vs. their 3 references each (x100)
+  [stdout]   before: {'rouge1': 40.06, 'rouge2': 21.97, 'rougeL': 32.37, 'rougeLsum': 32.37}
+  [stdout]   after : {'rouge1': 52.45, 'rouge2': 30.71, 'rougeL': 43.51, 'rougeLsum': 43.51}
+
+[Cell execution_count=16]
+  source (first line): lora_r4, cfg_r4 = build_lora_model(r=4, alpha=8, dropout=0.05)
+  [stdout] r=4 : total=77,133,184  trainable=172,032  (0.2230%)
+  [stdout] [r=4] epoch 0 (before training) | val_loss=2.6284
+  [stdout] [r=4] step   25/375 | train_loss=2.3300 | lr=9.80e-04
+  [stdout] [r=4] step   50/375 | train_loss=1.7201 | lr=9.10e-04
+  [stdout] [r=4] step   75/375 | train_loss=1.6147 | lr=8.40e-04
+  [stdout] [r=4] step  100/375 | train_loss=1.6964 | lr=7.70e-04
+  [stdout] [r=4] step  125/375 | train_loss=1.6007 | lr=7.00e-04
+  [stdout] [r=4] ---- epoch 1 done | val_loss=1.3776 | elapsed=31s
+  [stdout] [r=4] step  150/375 | train_loss=1.5633 | lr=6.30e-04
+  [stdout] [r=4] step  175/375 | train_loss=1.5450 | lr=5.60e-04
+  [stdout] [r=4] step  200/375 | train_loss=1.5686 | lr=4.90e-04
+  [stdout] [r=4] step  225/375 | train_loss=1.5500 | lr=4.20e-04
+  [stdout] [r=4] step  250/375 | train_loss=1.5798 | lr=3.50e-04
+  [stdout] [r=4] ---- epoch 2 done | val_loss=1.3730 | elapsed=62s
+  [stdout] [r=4] step  275/375 | train_loss=1.5761 | lr=2.80e-04
+  [stdout] [r=4] step  300/375 | train_loss=1.5182 | lr=2.10e-04
+  [stdout] [r=4] step  325/375 | train_loss=1.5431 | lr=1.40e-04
+  [stdout] [r=4] step  350/375 | train_loss=1.4999 | lr=7.00e-05
+  [stdout] [r=4] step  375/375 | train_loss=1.4871 | lr=0.00e+00
+  [stdout] [r=4] ---- epoch 3 done | val_loss=1.3498 | elapsed=93s
+  [stdout] [r=4] FINAL training loss (mean of last 25 steps): 1.4871 | final val_loss: 1.3498 | time: 93s
+
+[Cell execution_count=17]
+  source (first line): eval_inputs, eval_refs = list(eval_df["input"]), list(eval_df["refs"])
+  [stdout] base  generated in 6s
+  [stdout] r=4   generated in 9s
+  [stdout] r=16  generated in 11s
+  [stdout] Average reference summary length: 18.7 words
+  [stdout] (Training time is wall-clock on a shared laptop GPU and is affected by background load / thermals;
+  [stdout]  both ranks do the same number of forward/backward passes, so it is not a rank effect.)
+  [stdout]                             trainable params  rouge1  rouge2  rougeL  \
+  [stdout] model
+  [stdout] Base flan-t5-small (no FT)                 0   13.52    3.31   12.17
+  [stdout] LoRA r=4  (alpha=8)                   172032   44.08   20.19   37.64
+  [stdout] LoRA r=16 (alpha=32)                  688128   42.88   18.23   35.58
+  [stdout]                             rougeLsum  avg summary words  final train loss  \
+  [stdout] model
+  [stdout] Base flan-t5-small (no FT)      12.12                7.4               NaN
+  [stdout] LoRA r=4  (alpha=8)             37.64               21.1            1.4871
+  [stdout] LoRA r=16 (alpha=32)            35.51               24.9            1.4240
+  [stdout]                             final val loss  train time (s)
+  [stdout] model
+  [stdout] Base flan-t5-small (no FT)             NaN             NaN
+  [stdout] LoRA r=4  (alpha=8)                 1.3498            93.0
+  [stdout] LoRA r=16 (alpha=32)                1.3220           111.0
+
+[Cell execution_count=18]
+  source (first line): fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4))
+  [stdout] [figure] <Figure size 1200x400 with 2 Axes>
+  [stdout] [figure] <Figure size 800x400 with 1 Axes>
+
+[Cell execution_count=19]
+  source (first line): # Side-by-side on the same 2 demo dialogues
+  [stdout] =============== Demo dialogue 1  (id=test_19_1) ===============
+  [stdout] REFERENCE : #Person1# helps #Person2# to choose a new phone.
+  [stdout] BASE      : I'd like to buy a new phone with a camera and MP3 player.
+  [stdout] LoRA r=4  : #Person2# wants a new mobile phone with camera and MP3 player.
+  [stdout] LoRA r=16 : #Person2# wants to buy a new mobile phone. #Person1# will help #Person2# buy a phone with camera and MP3 player.
+  [stdout] =============== Demo dialogue 2  (id=test_20_1) ===============
+  [stdout] REFERENCE : Frank got a new job and is telling Judy not only the heavy schedule but also the benefits of this job.
+  [stdout] BASE      : Judy, I'm going to be working for the Post Office.
+  [stdout] LoRA r=4  : Judy is working for the Post Office. She has a heavy work schedule and is supposed to work at 5am everyday.
+  [stdout] LoRA r=16 : Judy is working for the Post Office. Frank wants to work for the Post Office. Judy thinks it's a good job.
+  [stdout] --- held-out example 2 (ROUGE-L r16 minus r4 = -36.7) ---
+  [stdout] REFERENCE : #Person1# congratulates Tom for achieving the Nobel Prize.
+  [stdout] LoRA r=4  : Tom and #Person1# celebrate the Nobel Prize.
+  [stdout] LoRA r=16 : Tom and #Person1# celebrate.
+  [stdout] --- held-out example 62 (ROUGE-L r16 minus r4 = -27.9) ---
+  [stdout] REFERENCE : #Person1# is driving #Person2# to the Beijing hotel. #Person2# will attend a banquet at six o'clock in the International Hotel.
+  [stdout] LoRA r=4  : #Person1# and #Person2# are going to the Beijing hotel in another ten minutes. They will pick them up at six o'clock in the International Hotel.
+  [stdout] LoRA r=16 : #Person1# and #Person2# are going to Beijing to celebrate the banquet. They will arrange sightseeing for them.
+  [stdout] --- held-out example 30 (ROUGE-L r16 minus r4 = -27.9) ---
+  [stdout] REFERENCE : #Person1# doesn't have any change for the bus because #Person1# bought some chips. #Person2# suggests #Person1# get a transfer from the bus driver.
+  [stdout] LoRA r=4  : #Person1# is broke and needs to catch another bus. #Person2# asks #Person1# to get a transfer from the bus driver.
+  [stdout] LoRA r=16 : #Person1# is broke and needs to catch another bus. #Person2# tells #Person1# #Person1#'s money is not enough for the bus.
+
+------------------------------------------------------------------------------
+
+Summary of run outcome:
+  Total code cells executed: 19
+  Errors encountered:         0
+  Exit status:                success (all cells executed in order)
+
+  - Personal parameters (SID4=3019, SEED=3019, SLICE=19, HP_ID=1)  -> execution_count=1
+  - Dataset splits, 167 unique test dialogues, 2 processed samples -> execution_count=4,5,6
+  - Baseline outputs saved (outputs/baseline_outputs.json)         -> execution_count=7
+  - LoRA r=16 config, total/trainable params (688,128 / 77.6M)     -> execution_count=8,9
+  - r=16 training log, final train loss 1.4240, val loss 1.3220     -> execution_count=11
+  - Adapter saved (outputs/lora_r16_adapter/)                      -> execution_count=12
+  - Post-fine-tuning inference + before/after comparison           -> execution_count=14,15
+  - r=4 training (final train loss 1.4871, val loss 1.3498)        -> execution_count=16
+  - ROUGE table base / r=4 / r=16 on 100 held-out dialogues        -> execution_count=17
+  - Loss + ROUGE figures, side-by-side demo outputs                -> execution_count=18,19

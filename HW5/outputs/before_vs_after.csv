@@ -1,0 +1,3 @@
+dialogue_id,reference (1 of 3),before (flan-t5-small),after (LoRA r=16),len before (words),len after (words),len reference (words)
+test_19_1,#Person1# helps #Person2# to choose a new phone.,I'd like to buy a new phone with a camera and MP3 player.,#Person2# wants to buy a new mobile phone. #Person1# will help #Person2# buy a phone with camera and MP3 player.,13,20,8
+test_20_1,Frank got a new job and is telling Judy not only the heavy schedule but also the benefits of this job.,"Judy, I'm going to be working for the Post Office.",Judy is working for the Post Office. Frank wants to work for the Post Office. Judy thinks it's a good job.,10,21,21

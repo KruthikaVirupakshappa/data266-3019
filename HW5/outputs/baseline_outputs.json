@@ -1,0 +1,20 @@
+[
+  {
+    "id": "test_19_1",
+    "references": [
+      "#Person1# helps #Person2# to choose a new phone.",
+      "#Person2# wants to buy a new mobile phone from #Person1#.",
+      "#Person2# wants to buy a new mobile phone from #Person1#."
+    ],
+    "baseline": "I'd like to buy a new phone with a camera and MP3 player."
+  },
+  {
+    "id": "test_20_1",
+    "references": [
+      "Frank got a new job and is telling Judy not only the heavy schedule but also the benefits of this job.",
+      "Frank explains to Judy the reason why he took a job at the Post office is that the government offers excellent health insurance benefits for its employees.",
+      "Frank describes his new job's schedule and insurance at the Post Office to Judy."
+    ],
+    "baseline": "Judy, I'm going to be working for the Post Office."
+  }
+]

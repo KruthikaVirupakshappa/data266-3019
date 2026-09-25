@@ -1,0 +1,4 @@
+model,trainable params,rouge1,rouge2,rougeL,rougeLsum,avg summary words,final train loss,final val loss,train time (s)
+Base flan-t5-small (no FT),0,13.52,3.31,12.17,12.12,7.4,,,
+LoRA r=4  (alpha=8),172032,44.08,20.19,37.64,37.64,21.1,1.4871,1.3498,93.0
+LoRA r=16 (alpha=32),688128,42.88,18.23,35.58,35.51,24.9,1.424,1.322,111.0
