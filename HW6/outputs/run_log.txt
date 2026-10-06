@@ -1,0 +1,217 @@
+Printed output of every code cell in Virupakshappa_Kruthika_HW6.ipynb (Google Colab, NVIDIA L4)
+
+===== cell 3 (execution 1) =====
+SID4=3019  SEED=3019  SLICE=19  HP_ID=1  CLS_A=9  CLS_B=4
+
+===== cell 5 (execution 2) =====
+torch 2.11.0+cu130 | torchvision 0.26.0+cu130
+device: cuda | mixed precision: True
+GPU: NVIDIA L4
+
+===== cell 7 (execution 3) =====
+     sup_epochs: 15
+         sup_bs: 32
+         sup_lr: 0.001
+         sup_wd: 0.0005
+     rot_epochs: 15
+         rot_bs: 256
+         rot_lr: 0.001
+         rot_wd: 0.0001
+       simclr_n: 20000
+  simclr_epochs: 20
+      simclr_bs: 256
+      simclr_lr: 0.001
+      simclr_wd: 1e-06
+            tau: 0.2
+    proj_hidden: 512
+       proj_out: 128
+     lin_epochs: 20
+         lin_bs: 32
+         lin_lr: 0.001
+    n_neighbors: 5
+
+===== cell 9 (execution 4) =====
+100%|██████████| 2.64G/2.64G [05:32<00:00, 7.94MB/s]
+loaded in 379.9s
+classes: ['airplane', 'bird', 'car', 'cat', 'deer', 'dog', 'horse', 'monkey', 'ship', 'truck']
+focus classes: CLS_A=9 (truck), CLS_B=4 (deer)
+train: (5000, 3, 96, 96) test: (8000, 3, 96, 96) unlabeled: (100000, 3, 96, 96)
+
+===== cell 11 (execution 5) =====
+labeled subset: 500 images = 10% of the labeled train split
+images per class: [50, 50, 50, 50, 50, 50, 50, 50, 50, 50]
+first 10 indices: [1, 9, 16, 17, 36, 60, 67, 73, 74, 92]
+SimCLR subset: unlabeled[19 : 20019] -> 20000 images
+
+===== cell 14 (execution 7) =====
+augmentations ready
+
+===== cell 17 (execution 9) =====
+embedding shape for a [2,3,96,96] batch: (2, 512)
+ResNet-18 encoder parameters: 11,176,512
+
+===== cell 21 (execution 11) =====
+trainable params (end-to-end): 11,181,642
+[Supervised epoch  1/15] loss 2.2731 | train acc 0.174 | 12s
+[Supervised epoch  2/15] loss 1.9134 | train acc 0.284 | 13s
+[Supervised epoch  3/15] loss 1.6892 | train acc 0.364 | 13s
+[Supervised epoch  4/15] loss 1.5866 | train acc 0.404 | 13s
+[Supervised epoch  5/15] loss 1.4938 | train acc 0.408 | 14s
+[Supervised epoch  6/15] loss 1.4413 | train acc 0.492 | 14s
+[Supervised epoch  7/15] loss 1.4987 | train acc 0.404 | 14s
+[Supervised epoch  8/15] loss 1.3939 | train acc 0.474 | 14s
+[Supervised epoch  9/15] loss 1.2350 | train acc 0.532 | 15s
+[Supervised epoch 10/15] loss 1.0609 | train acc 0.604 | 15s
+[Supervised epoch 11/15] loss 0.9848 | train acc 0.632 | 15s
+[Supervised epoch 12/15] loss 0.9499 | train acc 0.666 | 15s
+[Supervised epoch 13/15] loss 0.8736 | train acc 0.698 | 16s
+[Supervised epoch 14/15] loss 0.7839 | train acc 0.710 | 16s
+[Supervised epoch 15/15] loss 0.7585 | train acc 0.716 | 16s
+
+==> Part A supervised (500 labels, end-to-end) TEST accuracy: 0.4385
+
+===== cell 23 (execution 12) =====
+input: (8, 3, 96, 96) -> embedding: (8, 512) -> rotation logits: (8, 4)
+  step   0 | loss 1.4387
+  step 100 | loss 1.1447
+  step 200 | loss 1.0231
+  step 300 | loss 0.9150
+[Rotation epoch  1/15] loss 1.0307 | rotation acc 0.560 | 17s
+[Rotation epoch  2/15] loss 0.8334 | rotation acc 0.660 | 32s
+[Rotation epoch  3/15] loss 0.7534 | rotation acc 0.697 | 46s
+[Rotation epoch  4/15] loss 0.6975 | rotation acc 0.722 | 61s
+[Rotation epoch  5/15] loss 0.6447 | rotation acc 0.744 | 76s
+[Rotation epoch  6/15] loss 0.6048 | rotation acc 0.763 | 91s
+[Rotation epoch  7/15] loss 0.5623 | rotation acc 0.781 | 106s
+[Rotation epoch  8/15] loss 0.5296 | rotation acc 0.795 | 121s
+[Rotation epoch  9/15] loss 0.4959 | rotation acc 0.807 | 137s
+[Rotation epoch 10/15] loss 0.4664 | rotation acc 0.821 | 152s
+[Rotation epoch 11/15] loss 0.4365 | rotation acc 0.833 | 167s
+[Rotation epoch 12/15] loss 0.4117 | rotation acc 0.843 | 182s
+[Rotation epoch 13/15] loss 0.3914 | rotation acc 0.851 | 197s
+[Rotation epoch 14/15] loss 0.3786 | rotation acc 0.857 | 212s
+[Rotation epoch 15/15] loss 0.3725 | rotation acc 0.859 | 227s
+rotation pretraining took 3.8 min
+
+===== cell 24 (execution 13) =====
+    0°: 0.903
+   90°: 0.896
+  180°: 0.905
+  270°: 0.905
+rotation-prediction accuracy on test images: 0.902
+
+===== cell 26 (execution 14) =====
+[Rotation SSL] frozen feature scale on labeled set: mean |h| = 0.6518, mean per-dim std = 0.4161
+[Rotation SSL linear probe] trainable params: 5,130 (Linear 512x10 + bias) | frozen encoder params: 11,176,512
+  epoch  1/20 | loss 2.2477 | train acc 0.194
+  epoch  5/20 | loss 1.8699 | train acc 0.364
+  epoch 10/20 | loss 1.7183 | train acc 0.410
+  epoch 15/20 | loss 1.6542 | train acc 0.436
+  epoch 20/20 | loss 1.6322 | train acc 0.446
+  encoder unchanged after linear probe: True
+  ==> Rotation SSL linear-probe TEST accuracy: 0.4151
+
+===== cell 28 (execution 15) =====
+projection head: Sequential(
+  (0): Linear(in_features=512, out_features=512, bias=True)
+  (1): ReLU(inplace=True)
+  (2): Linear(in_features=512, out_features=128, bias=True)
+) | params 328,320
+h: (8, 512) -> z: (8, 128)
+cosine-similarity matrix (rows = anchors, positive pairs at offset 8), top-left 4x12:
+[[1.   0.93 0.75 0.84 0.77 0.84 0.77 0.83 0.89 0.92 0.9  0.77]
+ [0.93 1.   0.75 0.86 0.78 0.86 0.77 0.83 0.92 0.93 0.9  0.76]
+ [0.75 0.75 1.   0.84 0.89 0.82 0.88 0.8  0.77 0.78 0.81 0.91]
+ [0.84 0.86 0.84 1.   0.86 0.86 0.85 0.88 0.88 0.9  0.9  0.88]]
+NT-Xent before training: 2.5503 (chance level = ln(2B-1) = 2.7081)
+
+===== cell 29 (execution 16) =====
+batch 256 -> 512 views, 510 negatives per anchor | chance loss = 6.236
+  step   0 | loss 6.1494
+  step  25 | loss 5.1269
+  step  50 | loss 4.2523
+  step  75 | loss 4.1500
+[SimCLR epoch  1/20] NT-Xent 4.8788 | positive-pair top-1 0.152 | 7s
+[SimCLR epoch  2/20] NT-Xent 3.8989 | positive-pair top-1 0.350 | 14s
+[SimCLR epoch  3/20] NT-Xent 3.2086 | positive-pair top-1 0.624 | 20s
+[SimCLR epoch  4/20] NT-Xent 2.8559 | positive-pair top-1 0.789 | 27s
+[SimCLR epoch  5/20] NT-Xent 2.6668 | positive-pair top-1 0.861 | 34s
+[SimCLR epoch  6/20] NT-Xent 2.5515 | positive-pair top-1 0.903 | 41s
+[SimCLR epoch  7/20] NT-Xent 2.4682 | positive-pair top-1 0.922 | 47s
+[SimCLR epoch  8/20] NT-Xent 2.4021 | positive-pair top-1 0.941 | 54s
+[SimCLR epoch  9/20] NT-Xent 2.3470 | positive-pair top-1 0.954 | 61s
+[SimCLR epoch 10/20] NT-Xent 2.3104 | positive-pair top-1 0.961 | 68s
+[SimCLR epoch 11/20] NT-Xent 2.2702 | positive-pair top-1 0.970 | 74s
+[SimCLR epoch 12/20] NT-Xent 2.2415 | positive-pair top-1 0.973 | 81s
+[SimCLR epoch 13/20] NT-Xent 2.2132 | positive-pair top-1 0.977 | 88s
+[SimCLR epoch 14/20] NT-Xent 2.1960 | positive-pair top-1 0.979 | 95s
+[SimCLR epoch 15/20] NT-Xent 2.1783 | positive-pair top-1 0.983 | 101s
+[SimCLR epoch 16/20] NT-Xent 2.1624 | positive-pair top-1 0.985 | 108s
+[SimCLR epoch 17/20] NT-Xent 2.1472 | positive-pair top-1 0.985 | 115s
+[SimCLR epoch 18/20] NT-Xent 2.1346 | positive-pair top-1 0.986 | 122s
+[SimCLR epoch 19/20] NT-Xent 2.1381 | positive-pair top-1 0.986 | 128s
+[SimCLR epoch 20/20] NT-Xent 2.1313 | positive-pair top-1 0.986 | 135s
+SimCLR pretraining took 2.3 min
+
+===== cell 31 (execution 17) =====
+[SimCLR] frozen feature scale on labeled set: mean |h| = 0.9408, mean per-dim std = 0.9628
+[SimCLR linear probe] trainable params: 5,130 (Linear 512x10 + bias) | frozen encoder params: 11,176,512
+  epoch  1/20 | loss 1.9593 | train acc 0.302
+  epoch  5/20 | loss 1.3766 | train acc 0.532
+  epoch 10/20 | loss 1.2478 | train acc 0.568
+  epoch 15/20 | loss 1.1920 | train acc 0.594
+  epoch 20/20 | loss 1.1743 | train acc 0.600
+  encoder unchanged after linear probe: True
+  ==> SimCLR linear-probe TEST accuracy: 0.4798
+
+===== cell 33 (execution 18) =====
+   Supervised (A): test embeddings (8000, 512)
+ Rotation SSL (B): test embeddings (8000, 512)
+       SimCLR (C): test embeddings (8000, 512)
+
+===== cell 34 (execution 19) =====
+query test indices: [5343, 433, 4921, 7066]
+query classes     : ['truck', 'deer', 'car', 'bird']
+
+===== cell 36 (execution 20) =====
+   Supervised (A) | top-5 NN label agreement 0.386 | 5-NN classifier acc 0.434
+ Rotation SSL (B) | top-5 NN label agreement 0.338 | 5-NN classifier acc 0.329
+       SimCLR (C) | top-5 NN label agreement 0.408 | 5-NN classifier acc 0.419
+(chance = 0.100 for both)
+
+===== cell 38 (execution 21) =====
+Model             Pretraining                Training on 500 labels    Test acc  5-NN acc  NN agree  Train min
+--------------------------------------------------------------------------------------------------------------
+Supervised (A)    none                       end-to-end, 15 ep           0.4385    0.4336    0.3862        0.3
+Rotation SSL (B)  100,000 unlabeled, 15 ep   frozen + linear, 20 ep      0.4151    0.3285    0.3385        3.8
+SimCLR (C)        20,000 unlabeled, 20 ep    frozen + linear, 20 ep      0.4798    0.4190    0.4078        2.3
+
+Best test accuracy: SimCLR (C) with 0.4798
+
+===== cell 41 (execution 24) =====
+class         Supervised (A)  Rotation SSL (B)        SimCLR (C)
+airplane               0.718             0.590             0.639
+bird                   0.319             0.336             0.294
+car                    0.552             0.666             0.620
+cat                    0.371             0.376             0.237
+deer *                 0.396             0.290             0.529
+dog                    0.211             0.147             0.220
+horse                  0.511             0.525             0.584
+monkey                 0.364             0.521             0.519
+ship                   0.546             0.600             0.716
+truck *                0.396             0.099             0.440
+
+===== cell 42 (execution 25) =====
+saved ./outputs/results.json
+
+===== cell 43 (execution 26) =====
+1. SimCLR (C)        test acc 0.4798 | 5-NN acc 0.4190 | top-5 NN agreement 0.4078
+2. Supervised (A)    test acc 0.4385 | 5-NN acc 0.4336 | top-5 NN agreement 0.3862
+3. Rotation SSL (B)  test acc 0.4151 | 5-NN acc 0.3285 | top-5 NN agreement 0.3385
+
+rotation pretext accuracy on test images: 0.902
+final SimCLR NT-Xent: 2.131 (chance 6.236)
+supervised final train acc: 0.716 vs test acc 0.438 (gap +0.278)
+focus class truck : Supervised 0.396, Rotation SSL 0.099, SimCLR 0.440
+focus class deer  : Supervised 0.396, Rotation SSL 0.290, SimCLR 0.529
+

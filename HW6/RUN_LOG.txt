@@ -1,0 +1,340 @@
+==============================================================================
+RUN LOG — Virupakshappa_Kruthika_HW6.ipynb
+==============================================================================
+
+Environment (from notebook metadata and printed output):
+  Platform:     Google Colab, GPU runtime, high-RAM machine (metadata: machine_shape=hm)
+  GPU:          NVIDIA L4 (printed by the setup cell)
+  Device:       cuda, fp16 mixed precision (torch.autocast + GradScaler)
+  PyTorch:      2.11.0+cu130
+  torchvision:  0.26.0+cu130
+  Setup:        none beyond the Colab defaults (no pip installs)
+  Command:      Runtime -> Run all
+  Random seed:  3019 (random.seed / np.random.seed / torch.manual_seed /
+                torch.cuda.manual_seed_all; re-seeded before each model build,
+                each linear probe, and the augmentation preview)
+  Backbone:     torchvision resnet18(weights=None), fc -> Identity (512-d)
+  Dataset:      STL-10 via torchvision.datasets.STL10 (train 5,000 / test 8,000 /
+                unlabeled 100,000; 96x96)
+
+This log is generated directly from the stdout/stderr that Colab captured in each
+code cell's outputs during a single in-order, top-to-bottom execution (code cells
+ran with execution_count 1 through 26, zero errors, no stack traces).
+
+Timestamps: Colab does not record per-cell start/end wall-clock timestamps in the
+saved .ipynb, so none are available. The elapsed times printed by the notebook are
+kept below and serve as the run's timing record: the trailing 'NNs' on each
+training-epoch line is seconds since that training loop started. The executed
+notebook was downloaded from Colab on 2026-10-05 (local file time 16:04).
+
+The download progress bar (stderr) is shown in its final state only. Figures are
+marked [figure] and are saved in outputs/. Nothing below was typed by hand.
+
+------------------------------------------------------------------------------
+
+[Cell execution_count=1]
+  source (first line): SID4  = 3019
+  [stdout] SID4=3019  SEED=3019  SLICE=19  HP_ID=1  CLS_A=9  CLS_B=4
+
+[Cell execution_count=2]
+  source (first line): import os, time, json, random, contextlib
+  [stdout] torch 2.11.0+cu130 | torchvision 0.26.0+cu130
+  [stdout] device: cuda | mixed precision: True
+  [stdout] GPU: NVIDIA L4
+
+[Cell execution_count=3]
+  source (first line): CFG = dict(
+  [stdout]      sup_epochs: 15
+  [stdout]          sup_bs: 32
+  [stdout]          sup_lr: 0.001
+  [stdout]          sup_wd: 0.0005
+  [stdout]      rot_epochs: 15
+  [stdout]          rot_bs: 256
+  [stdout]          rot_lr: 0.001
+  [stdout]          rot_wd: 0.0001
+  [stdout]        simclr_n: 20000
+  [stdout]   simclr_epochs: 20
+  [stdout]       simclr_bs: 256
+  [stdout]       simclr_lr: 0.001
+  [stdout]       simclr_wd: 1e-06
+  [stdout]             tau: 0.2
+  [stdout]     proj_hidden: 512
+  [stdout]        proj_out: 128
+  [stdout]      lin_epochs: 20
+  [stdout]          lin_bs: 32
+  [stdout]          lin_lr: 0.001
+  [stdout]     n_neighbors: 5
+
+[Cell execution_count=4]
+  source (first line): DATA_DIR = "./data"
+  [stderr] 100%|██████████| 2.64G/2.64G [05:32<00:00, 7.94MB/s]
+  [stdout] loaded in 379.9s
+  [stdout] classes: ['airplane', 'bird', 'car', 'cat', 'deer', 'dog', 'horse', 'monkey', 'ship', 'truck']
+  [stdout] focus classes: CLS_A=9 (truck), CLS_B=4 (deer)
+  [stdout] train: (5000, 3, 96, 96) test: (8000, 3, 96, 96) unlabeled: (100000, 3, 96, 96)
+
+[Cell execution_count=5]
+  source (first line): rng = np.random.default_rng(SEED)
+  [stdout] labeled subset: 500 images = 10% of the labeled train split
+  [stdout] images per class: [50, 50, 50, 50, 50, 50, 50, 50, 50, 50]
+  [stdout] first 10 indices: [1, 9, 16, 17, 36, 60, 67, 73, 74, 92]
+  [stdout] SimCLR subset: unlabeled[19 : 20019] -> 20000 images
+
+[Cell execution_count=6]
+  source (first line): fig, axes = plt.subplots(1, 10, figsize=(16, 2.2))
+  [figure]
+
+[Cell execution_count=7]
+  source (first line): MEAN = torch.tensor([0.4467, 0.4398, 0.4066], device=device).view(1, 3, 1, 1)   # STL-10 statistics
+  [stdout] augmentations ready
+
+[Cell execution_count=8]
+  source (first line): def show_row(imgs01, titles, suptitle=None, size=1.9):
+  [figure]
+  [figure]
+  [figure]
+  [figure]
+  [figure]
+
+[Cell execution_count=9]
+  source (first line): EMB_DIM = 512
+  [stdout] embedding shape for a [2,3,96,96] batch: (2, 512)
+  [stdout] ResNet-18 encoder parameters: 11,176,512
+
+[Cell execution_count=10]
+  source (first line): @torch.no_grad()
+  (no output: definitions only)
+
+[Cell execution_count=11]
+  source (first line): set_seed(SEED)
+  [stdout] trainable params (end-to-end): 11,181,642
+  [stdout] [Supervised epoch  1/15] loss 2.2731 | train acc 0.174 | 12s
+  [stdout] [Supervised epoch  2/15] loss 1.9134 | train acc 0.284 | 13s
+  [stdout] [Supervised epoch  3/15] loss 1.6892 | train acc 0.364 | 13s
+  [stdout] [Supervised epoch  4/15] loss 1.5866 | train acc 0.404 | 13s
+  [stdout] [Supervised epoch  5/15] loss 1.4938 | train acc 0.408 | 14s
+  [stdout] [Supervised epoch  6/15] loss 1.4413 | train acc 0.492 | 14s
+  [stdout] [Supervised epoch  7/15] loss 1.4987 | train acc 0.404 | 14s
+  [stdout] [Supervised epoch  8/15] loss 1.3939 | train acc 0.474 | 14s
+  [stdout] [Supervised epoch  9/15] loss 1.2350 | train acc 0.532 | 15s
+  [stdout] [Supervised epoch 10/15] loss 1.0609 | train acc 0.604 | 15s
+  [stdout] [Supervised epoch 11/15] loss 0.9848 | train acc 0.632 | 15s
+  [stdout] [Supervised epoch 12/15] loss 0.9499 | train acc 0.666 | 15s
+  [stdout] [Supervised epoch 13/15] loss 0.8736 | train acc 0.698 | 16s
+  [stdout] [Supervised epoch 14/15] loss 0.7839 | train acc 0.710 | 16s
+  [stdout] [Supervised epoch 15/15] loss 0.7585 | train acc 0.716 | 16s
+  [stdout]
+  [stdout] ==> Part A supervised (500 labels, end-to-end) TEST accuracy: 0.4385
+
+[Cell execution_count=12]
+  source (first line): set_seed(SEED)
+  [stdout] input: (8, 3, 96, 96) -> embedding: (8, 512) -> rotation logits: (8, 4)
+  [stdout]   step   0 | loss 1.4387
+  [stdout]   step 100 | loss 1.1447
+  [stdout]   step 200 | loss 1.0231
+  [stdout]   step 300 | loss 0.9150
+  [stdout] [Rotation epoch  1/15] loss 1.0307 | rotation acc 0.560 | 17s
+  [stdout] [Rotation epoch  2/15] loss 0.8334 | rotation acc 0.660 | 32s
+  [stdout] [Rotation epoch  3/15] loss 0.7534 | rotation acc 0.697 | 46s
+  [stdout] [Rotation epoch  4/15] loss 0.6975 | rotation acc 0.722 | 61s
+  [stdout] [Rotation epoch  5/15] loss 0.6447 | rotation acc 0.744 | 76s
+  [stdout] [Rotation epoch  6/15] loss 0.6048 | rotation acc 0.763 | 91s
+  [stdout] [Rotation epoch  7/15] loss 0.5623 | rotation acc 0.781 | 106s
+  [stdout] [Rotation epoch  8/15] loss 0.5296 | rotation acc 0.795 | 121s
+  [stdout] [Rotation epoch  9/15] loss 0.4959 | rotation acc 0.807 | 137s
+  [stdout] [Rotation epoch 10/15] loss 0.4664 | rotation acc 0.821 | 152s
+  [stdout] [Rotation epoch 11/15] loss 0.4365 | rotation acc 0.833 | 167s
+  [stdout] [Rotation epoch 12/15] loss 0.4117 | rotation acc 0.843 | 182s
+  [stdout] [Rotation epoch 13/15] loss 0.3914 | rotation acc 0.851 | 197s
+  [stdout] [Rotation epoch 14/15] loss 0.3786 | rotation acc 0.857 | 212s
+  [stdout] [Rotation epoch 15/15] loss 0.3725 | rotation acc 0.859 | 227s
+  [stdout] rotation pretraining took 3.8 min
+
+[Cell execution_count=13]
+  source (first line): @torch.no_grad()
+  [stdout]     0°: 0.903
+  [stdout]    90°: 0.896
+  [stdout]   180°: 0.905
+  [stdout]   270°: 0.905
+  [stdout] rotation-prediction accuracy on test images: 0.902
+
+[Cell execution_count=14]
+  source (first line): del rot_head  # remove the rotation head
+  [stdout] [Rotation SSL] frozen feature scale on labeled set: mean |h| = 0.6518, mean per-dim std = 0.4161
+  [stdout] [Rotation SSL linear probe] trainable params: 5,130 (Linear 512x10 + bias) | frozen encoder params: 11,176,512
+  [stdout]   epoch  1/20 | loss 2.2477 | train acc 0.194
+  [stdout]   epoch  5/20 | loss 1.8699 | train acc 0.364
+  [stdout]   epoch 10/20 | loss 1.7183 | train acc 0.410
+  [stdout]   epoch 15/20 | loss 1.6542 | train acc 0.436
+  [stdout]   epoch 20/20 | loss 1.6322 | train acc 0.446
+  [stdout]   encoder unchanged after linear probe: True
+  [stdout]   ==> Rotation SSL linear-probe TEST accuracy: 0.4151
+
+[Cell execution_count=15]
+  source (first line): def nt_xent(z1, z2, tau=CFG["tau"]):
+  [stdout] projection head: Sequential(
+  [stdout]   (0): Linear(in_features=512, out_features=512, bias=True)
+  [stdout]   (1): ReLU(inplace=True)
+  [stdout]   (2): Linear(in_features=512, out_features=128, bias=True)
+  [stdout] ) | params 328,320
+  [stdout] h: (8, 512) -> z: (8, 128)
+  [stdout] cosine-similarity matrix (rows = anchors, positive pairs at offset 8), top-left 4x12:
+  [stdout] [[1.   0.93 0.75 0.84 0.77 0.84 0.77 0.83 0.89 0.92 0.9  0.77]
+  [stdout]  [0.93 1.   0.75 0.86 0.78 0.86 0.77 0.83 0.92 0.93 0.9  0.76]
+  [stdout]  [0.75 0.75 1.   0.84 0.89 0.82 0.88 0.8  0.77 0.78 0.81 0.91]
+  [stdout]  [0.84 0.86 0.84 1.   0.86 0.86 0.85 0.88 0.88 0.9  0.9  0.88]]
+  [stdout] NT-Xent before training: 2.5503 (chance level = ln(2B-1) = 2.7081)
+
+[Cell execution_count=16]
+  source (first line): E, bs, N = CFG["simclr_epochs"], CFG["simclr_bs"], len(X_simclr)
+  [stdout] batch 256 -> 512 views, 510 negatives per anchor | chance loss = 6.236
+  [stdout]   step   0 | loss 6.1494
+  [stdout]   step  25 | loss 5.1269
+  [stdout]   step  50 | loss 4.2523
+  [stdout]   step  75 | loss 4.1500
+  [stdout] [SimCLR epoch  1/20] NT-Xent 4.8788 | positive-pair top-1 0.152 | 7s
+  [stdout] [SimCLR epoch  2/20] NT-Xent 3.8989 | positive-pair top-1 0.350 | 14s
+  [stdout] [SimCLR epoch  3/20] NT-Xent 3.2086 | positive-pair top-1 0.624 | 20s
+  [stdout] [SimCLR epoch  4/20] NT-Xent 2.8559 | positive-pair top-1 0.789 | 27s
+  [stdout] [SimCLR epoch  5/20] NT-Xent 2.6668 | positive-pair top-1 0.861 | 34s
+  [stdout] [SimCLR epoch  6/20] NT-Xent 2.5515 | positive-pair top-1 0.903 | 41s
+  [stdout] [SimCLR epoch  7/20] NT-Xent 2.4682 | positive-pair top-1 0.922 | 47s
+  [stdout] [SimCLR epoch  8/20] NT-Xent 2.4021 | positive-pair top-1 0.941 | 54s
+  [stdout] [SimCLR epoch  9/20] NT-Xent 2.3470 | positive-pair top-1 0.954 | 61s
+  [stdout] [SimCLR epoch 10/20] NT-Xent 2.3104 | positive-pair top-1 0.961 | 68s
+  [stdout] [SimCLR epoch 11/20] NT-Xent 2.2702 | positive-pair top-1 0.970 | 74s
+  [stdout] [SimCLR epoch 12/20] NT-Xent 2.2415 | positive-pair top-1 0.973 | 81s
+  [stdout] [SimCLR epoch 13/20] NT-Xent 2.2132 | positive-pair top-1 0.977 | 88s
+  [stdout] [SimCLR epoch 14/20] NT-Xent 2.1960 | positive-pair top-1 0.979 | 95s
+  [stdout] [SimCLR epoch 15/20] NT-Xent 2.1783 | positive-pair top-1 0.983 | 101s
+  [stdout] [SimCLR epoch 16/20] NT-Xent 2.1624 | positive-pair top-1 0.985 | 108s
+  [stdout] [SimCLR epoch 17/20] NT-Xent 2.1472 | positive-pair top-1 0.985 | 115s
+  [stdout] [SimCLR epoch 18/20] NT-Xent 2.1346 | positive-pair top-1 0.986 | 122s
+  [stdout] [SimCLR epoch 19/20] NT-Xent 2.1381 | positive-pair top-1 0.986 | 128s
+  [stdout] [SimCLR epoch 20/20] NT-Xent 2.1313 | positive-pair top-1 0.986 | 135s
+  [stdout] SimCLR pretraining took 2.3 min
+
+[Cell execution_count=17]
+  source (first line): del proj  # remove the projection head
+  [stdout] [SimCLR] frozen feature scale on labeled set: mean |h| = 0.9408, mean per-dim std = 0.9628
+  [stdout] [SimCLR linear probe] trainable params: 5,130 (Linear 512x10 + bias) | frozen encoder params: 11,176,512
+  [stdout]   epoch  1/20 | loss 1.9593 | train acc 0.302
+  [stdout]   epoch  5/20 | loss 1.3766 | train acc 0.532
+  [stdout]   epoch 10/20 | loss 1.2478 | train acc 0.568
+  [stdout]   epoch 15/20 | loss 1.1920 | train acc 0.594
+  [stdout]   epoch 20/20 | loss 1.1743 | train acc 0.600
+  [stdout]   encoder unchanged after linear probe: True
+  [stdout]   ==> SimCLR linear-probe TEST accuracy: 0.4798
+
+[Cell execution_count=18]
+  source (first line): @torch.no_grad()
+  [stdout]    Supervised (A): test embeddings (8000, 512)
+  [stdout]  Rotation SSL (B): test embeddings (8000, 512)
+  [stdout]        SimCLR (C): test embeddings (8000, 512)
+
+[Cell execution_count=19]
+  source (first line): rng_q = np.random.default_rng(SEED)
+  [stdout] query test indices: [5343, 433, 4921, 7066]
+  [stdout] query classes     : ['truck', 'deer', 'car', 'bird']
+  [figure]
+  [figure]
+  [figure]
+  [figure]
+
+[Cell execution_count=20]
+  source (first line): @torch.no_grad()
+  [stdout]    Supervised (A) | top-5 NN label agreement 0.386 | 5-NN classifier acc 0.434
+  [stdout]  Rotation SSL (B) | top-5 NN label agreement 0.338 | 5-NN classifier acc 0.329
+  [stdout]        SimCLR (C) | top-5 NN label agreement 0.408 | 5-NN classifier acc 0.419
+  [stdout] (chance = 0.100 for both)
+
+[Cell execution_count=21]
+  source (first line): LIN_ACC = {"Supervised (A)": acc_sup, "Rotation SSL (B)": acc_rot, "SimCLR (C)": acc_sim}
+  [stdout] Model             Pretraining                Training on 500 labels    Test acc  5-NN acc  NN agree  Train min
+  [stdout] --------------------------------------------------------------------------------------------------------------
+  [stdout] Supervised (A)    none                       end-to-end, 15 ep           0.4385    0.4336    0.3862        0.3
+  [stdout] Rotation SSL (B)  100,000 unlabeled, 15 ep   frozen + linear, 20 ep      0.4151    0.3285    0.3385        3.8
+  [stdout] SimCLR (C)        20,000 unlabeled, 20 ep    frozen + linear, 20 ep      0.4798    0.4190    0.4078        2.3
+  [stdout]
+  [stdout] Best test accuracy: SimCLR (C) with 0.4798
+
+[Cell execution_count=22]
+  source (first line): COLORS = {"Supervised (A)": "#2a78d6", "Rotation SSL (B)": "#eb6834", "SimCLR (C)": "#1baf7a"}
+  [figure]
+
+[Cell execution_count=23]
+  source (first line): fig, axes = plt.subplots(2, 3, figsize=(15, 7.5))
+  [figure]
+  [figure]
+
+[Cell execution_count=24]
+  source (first line): yt_t = y_test
+  [figure]
+  [stdout] class         Supervised (A)  Rotation SSL (B)        SimCLR (C)
+  [stdout] airplane               0.718             0.590             0.639
+  [stdout] bird                   0.319             0.336             0.294
+  [stdout] car                    0.552             0.666             0.620
+  [stdout] cat                    0.371             0.376             0.237
+  [stdout] deer *                 0.396             0.290             0.529
+  [stdout] dog                    0.211             0.147             0.220
+  [stdout] horse                  0.511             0.525             0.584
+  [stdout] monkey                 0.364             0.521             0.519
+  [stdout] ship                   0.546             0.600             0.716
+  [stdout] truck *                0.396             0.099             0.440
+
+[Cell execution_count=25]
+  source (first line): results = dict(
+  [stdout] saved ./outputs/results.json
+
+[Cell execution_count=26]
+  source (first line): ranked = sorted(LIN_ACC, key=LIN_ACC.get, reverse=True)
+  [stdout] 1. SimCLR (C)        test acc 0.4798 | 5-NN acc 0.4190 | top-5 NN agreement 0.4078
+  [stdout] 2. Supervised (A)    test acc 0.4385 | 5-NN acc 0.4336 | top-5 NN agreement 0.3862
+  [stdout] 3. Rotation SSL (B)  test acc 0.4151 | 5-NN acc 0.3285 | top-5 NN agreement 0.3385
+  [stdout]
+  [stdout] rotation pretext accuracy on test images: 0.902
+  [stdout] final SimCLR NT-Xent: 2.131 (chance 6.236)
+  [stdout] supervised final train acc: 0.716 vs test acc 0.438 (gap +0.278)
+  [stdout] focus class truck : Supervised 0.396, Rotation SSL 0.099, SimCLR 0.440
+  [stdout] focus class deer  : Supervised 0.396, Rotation SSL 0.290, SimCLR 0.529
+
+------------------------------------------------------------------------------
+
+Summary of run outcome:
+  Total code cells executed: 26
+  Errors encountered:         0 (no exceptions, no stack traces)
+  Exit status:                success (all cells executed in order)
+
+  - Personal parameters (SID4=3019, SEED=3019, SLICE=19, HP_ID=1,
+    CLS_A=9, CLS_B=4)                                             -> execution_count=1
+  - Device: cuda, NVIDIA L4, mixed precision                       -> execution_count=2
+  - STL-10 loaded; 500-image labeled subset (50/class);
+    SimCLR subset unlabeled[19:20019]                              -> execution_count=4,5
+  - Part A supervised, 15 epochs: TEST accuracy 0.4385            -> execution_count=11
+  - Part B rotation pretext, 15 epochs (3.8 min);
+    rotation accuracy on test images 0.902                         -> execution_count=12,13
+  - Part B linear probe, 20 epochs, encoder unchanged=True:
+    TEST accuracy 0.4151                                           -> execution_count=14
+  - Part C SimCLR, 20 epochs (2.3 min), final NT-Xent 2.1313      -> execution_count=15,16
+  - Part C linear probe, 20 epochs, encoder unchanged=True:
+    TEST accuracy 0.4798                                           -> execution_count=17
+  - Part D test embeddings (8000 x 512) and 4 query figures       -> execution_count=18,19
+  - Whole-test-set 5-NN accuracy and top-5 NN label agreement     -> execution_count=20
+  - Results table, figures, per-class accuracy, results.json      -> execution_count=21-25
+  - Discussion numbers                                            -> execution_count=26
+
+------------------------------------------------------------------------------
+
+Runs that did NOT produce the reported numbers (for completeness):
+  Before the Colab run, the notebook was tested locally on an Apple M3 (MPS backend,
+  torch 2.13.0) with a shortened configuration: 1-2 epochs, 2,048 unlabeled images,
+  800 test images. Those runs only checked that every cell executes. Their accuracies
+  are not reported anywhere.
+  - Local environment error, fixed before testing: torchvision 0.29.1 does not match
+    torch 2.13.0 and failed on import with
+      RuntimeError: operator torchvision::nms does not exist
+    Installing torchvision 0.28.0 resolved it. This error is specific to the local
+    machine and did not occur on Colab.
+  - A full-length local run was started and then stopped deliberately (process
+    killed, exit code 144) when the decision was made to run on Colab instead.
+    It produced no results.

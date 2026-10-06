@@ -1,0 +1,4 @@
+model,pretraining,training_on_500_labels,test_acc,knn5_acc,top5_nn_label_agreement,train_minutes
+Supervised (A),none,"end-to-end, 15 ep",0.4385,0.4336,0.3862,0.3
+Rotation SSL (B),"100,000 unlabeled, 15 ep","frozen + linear, 20 ep",0.4151,0.3285,0.3385,3.8
+SimCLR (C),"20,000 unlabeled, 20 ep","frozen + linear, 20 ep",0.4798,0.4190,0.4078,2.3

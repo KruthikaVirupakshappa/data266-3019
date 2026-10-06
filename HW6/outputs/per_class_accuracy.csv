@@ -1,0 +1,11 @@
+class,focus_class,supervised,rotation_ssl,simclr
+airplane,no,0.718,0.590,0.639
+bird,no,0.319,0.336,0.294
+car,no,0.552,0.666,0.620
+cat,no,0.371,0.376,0.237
+deer,yes,0.396,0.290,0.529
+dog,no,0.211,0.147,0.220
+horse,no,0.511,0.525,0.584
+monkey,no,0.364,0.521,0.519
+ship,no,0.546,0.600,0.716
+truck,yes,0.396,0.099,0.440

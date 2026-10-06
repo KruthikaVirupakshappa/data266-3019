@@ -1,0 +1,60 @@
+{
+  "source": "Rebuilt from the saved outputs of Virupakshappa_Kruthika_HW6.ipynb (Colab, NVIDIA L4). The notebook's own results.json was written on Colab and not downloaded.",
+  "personal": {
+    "SID4": 3019,
+    "SEED": 3019,
+    "SLICE": 19,
+    "HP_ID": 1,
+    "CLS_A": 9,
+    "CLS_B": 4
+  },
+  "summary": [
+    {
+      "model": "Supervised (A)",
+      "pretraining": "none",
+      "training_on_500_labels": "end-to-end, 15 ep",
+      "test_acc": 0.4385,
+      "knn5_acc": 0.4336,
+      "top5_nn_label_agreement": 0.3862,
+      "train_minutes": 0.3
+    },
+    {
+      "model": "Rotation SSL (B)",
+      "pretraining": "100,000 unlabeled, 15 ep",
+      "training_on_500_labels": "frozen + linear, 20 ep",
+      "test_acc": 0.4151,
+      "knn5_acc": 0.3285,
+      "top5_nn_label_agreement": 0.3385,
+      "train_minutes": 3.8
+    },
+    {
+      "model": "SimCLR (C)",
+      "pretraining": "20,000 unlabeled, 20 ep",
+      "training_on_500_labels": "frozen + linear, 20 ep",
+      "test_acc": 0.4798,
+      "knn5_acc": 0.419,
+      "top5_nn_label_agreement": 0.4078,
+      "train_minutes": 2.3
+    }
+  ],
+  "rotation_test_acc_per_angle": {
+    "0deg": 0.903,
+    "90deg": 0.896,
+    "180deg": 0.905,
+    "270deg": 0.905
+  },
+  "queries": {
+    "indices": [
+      5343,
+      433,
+      4921,
+      7066
+    ],
+    "classes": [
+      "truck",
+      "deer",
+      "car",
+      "bird"
+    ]
+  }
+}
