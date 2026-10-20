@@ -1,0 +1,313 @@
+==============================================================================
+RUN LOG — Virupakshappa_Kruthika_HW7.ipynb
+==============================================================================
+
+Environment (from notebook metadata and printed output):
+  Platform:     Google Colab, GPU runtime (metadata: gpuType=T4)
+  GPU:          Tesla T4 (printed by the setup cell)
+  Device:       cuda, fp32 (no mixed precision)
+  PyTorch:      2.11.0+cu130
+  torchvision:  0.26.0+cu130
+  Setup:        none beyond the Colab defaults (no pip installs)
+  Command:      Runtime -> Run all
+  Random seed:  3019 (random.seed / np.random.seed / torch.manual_seed /
+                torch.cuda.manual_seed_all; re-seeded before each model build,
+                each training loop, the ELBO estimate and the latent sampling)
+  Dataset:      FashionMNIST via torchvision.datasets.FashionMNIST
+                (55,000 train / 5,000 validation / 10,000 test; 28x28 grayscale)
+
+This log is generated directly from the stdout/stderr that Colab captured in each
+code cell's outputs during a single in-order, top-to-bottom execution (code cells
+ran with execution_count 1 through 22, zero errors, no stack traces).
+
+Timestamps: Colab does not record per-cell wall-clock timestamps in the saved .ipynb,
+so none are available. The elapsed seconds printed at the end of each training-epoch
+line are seconds since that training loop started, and serve as the timing record.
+
+Figures are marked [figure] and were extracted from the notebook into outputs/.
+Nothing below was typed by hand.
+
+------------------------------------------------------------------------------
+
+[Cell execution_count=1]
+  source (first line): SID4  = 3019
+  [stdout] SID4=3019  SEED=3019  SLICE=19  HP_ID=1  CLS_A=9  CLS_B=4
+  [stdout] CLS_A = Ankle boot   CLS_B = Coat
+
+[Cell execution_count=2]
+  source (first line): import os, time, json, random
+  [stdout] torch 2.11.0+cu130 | torchvision 0.26.0+cu130
+  [stdout] device: cuda
+  [stdout] GPU: Tesla T4
+
+[Cell execution_count=3]
+  source (first line): LATENT_DIM = 16          # bottleneck size for both models
+  [stdout] {'LATENT_DIM': 16, 'HIDDEN': (512, 256), 'EPOCHS': 30, 'BATCH_SIZE': 128, 'LR': 0.001, 'VAL_SIZE': 5000, 'BETA': 1.0, 'N_GEN': 10000, 'CLF_EPOCHS': 5, 'SEED': 3019}
+
+[Cell execution_count=4]
+  source (first line): train_full = torchvision.datasets.FashionMNIST("./data", train=True,  download=True)
+  [stderr] 100%|██████████| 26.4M/26.4M [00:01<00:00, 13.4MB/s]
+  [stderr] 100%|██████████| 29.5k/29.5k [00:00<00:00, 202kB/s]
+  [stderr] 100%|██████████| 4.42M/4.42M [00:01<00:00, 3.76MB/s]
+  [stderr] 100%|██████████| 5.15k/5.15k [00:00<00:00, 24.1MB/s]
+  [stdout] train (55000, 784)  val (5000, 784)  test (10000, 784)
+  [stdout] train class counts: [5477, 5487, 5510, 5508, 5502, 5505, 5492, 5530, 5491, 5498]
+
+[Cell execution_count=5]
+  source (first line): def show_rows(rows, row_labels, title, path, col_titles=None, scale=1.1):
+  [figure] outputs/dataset_examples.png
+
+[Cell execution_count=6]
+  source (first line): def mlp(dims):
+  [stdout] FCAE(
+  [stdout]   (encoder): Sequential(
+  [stdout]     (0): Linear(in_features=784, out_features=512, bias=True)
+  [stdout]     (1): ReLU()
+  [stdout]     (2): Linear(in_features=512, out_features=256, bias=True)
+  [stdout]     (3): ReLU()
+  [stdout]     (4): Linear(in_features=256, out_features=16, bias=True)
+  [stdout]   )
+  [stdout]   (decoder): Sequential(
+  [stdout]     (0): Linear(in_features=16, out_features=256, bias=True)
+  [stdout]     (1): ReLU()
+  [stdout]     (2): Linear(in_features=256, out_features=512, bias=True)
+  [stdout]     (3): ReLU()
+  [stdout]     (4): Linear(in_features=512, out_features=784, bias=True)
+  [stdout]   )
+  [stdout] )
+  [stdout] VAE(
+  [stdout]   (trunk): Sequential(
+  [stdout]     (0): Sequential(
+  [stdout]       (0): Linear(in_features=784, out_features=512, bias=True)
+  [stdout]       (1): ReLU()
+  [stdout]       (2): Linear(in_features=512, out_features=256, bias=True)
+  [stdout]     )
+  [stdout]     (1): ReLU()
+  [stdout]   )
+  [stdout]   (fc_mu): Linear(in_features=256, out_features=16, bias=True)
+  [stdout]   (fc_logvar): Linear(in_features=256, out_features=16, bias=True)
+  [stdout]   (decoder): Sequential(
+  [stdout]     (0): Linear(in_features=16, out_features=256, bias=True)
+  [stdout]     (1): ReLU()
+  [stdout]     (2): Linear(in_features=256, out_features=512, bias=True)
+  [stdout]     (3): ReLU()
+  [stdout]     (4): Linear(in_features=512, out_features=784, bias=True)
+  [stdout]   )
+  [stdout] )
+  [stdout] FC-AE parameters: 1,075,488
+  [stdout] VAE   parameters: 1,079,600  (extra 4,112 for the log-variance head)
+
+[Cell execution_count=7]
+  source (first line): def recon_bce(logits, x):
+  (no output)
+
+[Cell execution_count=8]
+  source (first line): @torch.no_grad()
+  (no output)
+
+[Cell execution_count=9]
+  source (first line): hist_ae, time_ae = train_model(fcae, fcae_loss, "FC-AE")
+  [stdout] [FC-AE] epoch  1/30  loss train  266.25  val  238.76  rec  266.25/ 238.76      1s
+  [stdout] [FC-AE] epoch  2/30  loss train  232.16  val  230.39  rec  232.16/ 230.39      2s
+  [stdout] [FC-AE] epoch  3/30  loss train  226.26  val  225.91  rec  226.26/ 225.91      3s
+  [stdout] [FC-AE] epoch  4/30  loss train  222.82  val  223.28  rec  222.82/ 223.28      4s
+  [stdout] [FC-AE] epoch  5/30  loss train  220.43  val  221.02  rec  220.43/ 221.02      5s
+  [stdout] [FC-AE] epoch  6/30  loss train  218.59  val  220.08  rec  218.59/ 220.08      6s
+  [stdout] [FC-AE] epoch  7/30  loss train  217.32  val  218.86  rec  217.32/ 218.86      7s
+  [stdout] [FC-AE] epoch  8/30  loss train  216.30  val  217.63  rec  216.30/ 217.63      8s
+  [stdout] [FC-AE] epoch  9/30  loss train  215.42  val  216.90  rec  215.42/ 216.90      9s
+  [stdout] [FC-AE] epoch 10/30  loss train  214.82  val  216.42  rec  214.82/ 216.42     10s
+  [stdout] [FC-AE] epoch 11/30  loss train  214.24  val  216.21  rec  214.24/ 216.21     11s
+  [stdout] [FC-AE] epoch 12/30  loss train  213.86  val  215.70  rec  213.86/ 215.70     12s
+  [stdout] [FC-AE] epoch 13/30  loss train  213.46  val  215.80  rec  213.46/ 215.80     13s
+  [stdout] [FC-AE] epoch 14/30  loss train  213.13  val  215.29  rec  213.13/ 215.29     14s
+  [stdout] [FC-AE] epoch 15/30  loss train  212.86  val  214.77  rec  212.86/ 214.77     15s
+  [stdout] [FC-AE] epoch 16/30  loss train  212.57  val  214.68  rec  212.57/ 214.68     16s
+  [stdout] [FC-AE] epoch 17/30  loss train  212.40  val  214.60  rec  212.40/ 214.60     17s
+  [stdout] [FC-AE] epoch 18/30  loss train  212.18  val  214.37  rec  212.18/ 214.37     18s
+  [stdout] [FC-AE] epoch 19/30  loss train  212.00  val  214.19  rec  212.00/ 214.19     19s
+  [stdout] [FC-AE] epoch 20/30  loss train  211.83  val  214.15  rec  211.83/ 214.15     19s
+  [stdout] [FC-AE] epoch 21/30  loss train  211.63  val  214.04  rec  211.63/ 214.04     20s
+  [stdout] [FC-AE] epoch 22/30  loss train  211.56  val  214.10  rec  211.56/ 214.10     21s
+  [stdout] [FC-AE] epoch 23/30  loss train  211.39  val  213.94  rec  211.39/ 213.94     22s
+  [stdout] [FC-AE] epoch 24/30  loss train  211.29  val  213.73  rec  211.29/ 213.73     23s
+  [stdout] [FC-AE] epoch 25/30  loss train  211.16  val  213.68  rec  211.16/ 213.68     24s
+  [stdout] [FC-AE] epoch 26/30  loss train  211.07  val  213.56  rec  211.07/ 213.56     25s
+  [stdout] [FC-AE] epoch 27/30  loss train  210.90  val  213.49  rec  210.90/ 213.49     26s
+  [stdout] [FC-AE] epoch 28/30  loss train  210.82  val  213.57  rec  210.82/ 213.57     27s
+  [stdout] [FC-AE] epoch 29/30  loss train  210.77  val  213.49  rec  210.77/ 213.49     28s
+  [stdout] [FC-AE] epoch 30/30  loss train  210.67  val  213.38  rec  210.67/ 213.38     29s
+  [stdout] [FC-AE] training time: 0.48 min
+
+[Cell execution_count=10]
+  source (first line): hist_vae, time_vae = train_model(vae, vae_loss, "VAE")
+  [stdout] [VAE] epoch  1/30  loss train  290.94  val  260.47  rec  280.61/ 249.59  KL  10.33/ 10.88      1s
+  [stdout] [VAE] epoch  2/30  loss train  253.87  val  252.25  rec  243.15/ 241.31  KL  10.71/ 10.94      3s
+  [stdout] [VAE] epoch  3/30  loss train  248.91  val  249.19  rec  238.20/ 238.42  KL  10.71/ 10.76      4s
+  [stdout] [VAE] epoch  4/30  loss train  246.75  val  247.73  rec  235.98/ 237.23  KL  10.77/ 10.51      5s
+  [stdout] [VAE] epoch  5/30  loss train  245.31  val  246.59  rec  234.46/ 235.67  KL  10.86/ 10.92      6s
+  [stdout] [VAE] epoch  6/30  loss train  244.25  val  245.30  rec  233.27/ 234.01  KL  10.99/ 11.29      8s
+  [stdout] [VAE] epoch  7/30  loss train  243.29  val  244.55  rec  232.02/ 232.95  KL  11.27/ 11.61      9s
+  [stdout] [VAE] epoch  8/30  loss train  242.46  val  243.96  rec  230.99/ 232.61  KL  11.47/ 11.36     10s
+  [stdout] [VAE] epoch  9/30  loss train  241.66  val  243.09  rec  230.05/ 231.56  KL  11.61/ 11.53     12s
+  [stdout] [VAE] epoch 10/30  loss train  241.03  val  242.55  rec  229.28/ 230.74  KL  11.74/ 11.82     13s
+  [stdout] [VAE] epoch 11/30  loss train  240.52  val  242.48  rec  228.70/ 230.96  KL  11.82/ 11.51     14s
+  [stdout] [VAE] epoch 12/30  loss train  240.16  val  242.30  rec  228.28/ 230.57  KL  11.88/ 11.73     16s
+  [stdout] [VAE] epoch 13/30  loss train  239.82  val  241.64  rec  227.88/ 229.09  KL  11.94/ 12.55     17s
+  [stdout] [VAE] epoch 14/30  loss train  239.45  val  241.21  rec  227.48/ 229.52  KL  11.97/ 11.69     18s
+  [stdout] [VAE] epoch 15/30  loss train  239.18  val  241.05  rec  227.16/ 229.09  KL  12.02/ 11.96     19s
+  [stdout] [VAE] epoch 16/30  loss train  239.01  val  241.13  rec  226.97/ 228.92  KL  12.04/ 12.21     21s
+  [stdout] [VAE] epoch 17/30  loss train  238.70  val  241.36  rec  226.64/ 229.25  KL  12.06/ 12.12     22s
+  [stdout] [VAE] epoch 18/30  loss train  238.61  val  240.68  rec  226.52/ 228.89  KL  12.09/ 11.79     23s
+  [stdout] [VAE] epoch 19/30  loss train  238.40  val  240.71  rec  226.29/ 228.73  KL  12.12/ 11.98     25s
+  [stdout] [VAE] epoch 20/30  loss train  238.30  val  240.21  rec  226.17/ 228.10  KL  12.13/ 12.12     26s
+  [stdout] [VAE] epoch 21/30  loss train  238.11  val  240.44  rec  225.98/ 227.99  KL  12.14/ 12.45     27s
+  [stdout] [VAE] epoch 22/30  loss train  237.94  val  240.21  rec  225.80/ 228.01  KL  12.14/ 12.20     28s
+  [stdout] [VAE] epoch 23/30  loss train  237.84  val  240.08  rec  225.68/ 227.77  KL  12.16/ 12.30     30s
+  [stdout] [VAE] epoch 24/30  loss train  237.72  val  239.99  rec  225.54/ 228.12  KL  12.18/ 11.86     31s
+  [stdout] [VAE] epoch 25/30  loss train  237.58  val  240.32  rec  225.41/ 228.31  KL  12.17/ 12.01     32s
+  [stdout] [VAE] epoch 26/30  loss train  237.47  val  239.78  rec  225.28/ 227.67  KL  12.19/ 12.11     33s
+  [stdout] [VAE] epoch 27/30  loss train  237.43  val  239.76  rec  225.23/ 227.87  KL  12.20/ 11.89     35s
+  [stdout] [VAE] epoch 28/30  loss train  237.28  val  239.71  rec  225.08/ 227.14  KL  12.20/ 12.57     36s
+  [stdout] [VAE] epoch 29/30  loss train  237.23  val  240.36  rec  225.00/ 227.84  KL  12.23/ 12.52     37s
+  [stdout] [VAE] epoch 30/30  loss train  237.12  val  239.52  rec  224.89/ 227.37  KL  12.23/ 12.14     39s
+  [stdout] [VAE] training time: 0.64 min
+
+[Cell execution_count=11]
+  source (first line): ha, hv = pd.DataFrame(hist_ae), pd.DataFrame(hist_vae)
+  [figure] outputs/training_curves.png
+
+[Cell execution_count=12]
+  source (first line): @torch.no_grad()
+  [stdout]                                    FC-AE       VAE
+  [stdout] Recon BCE (nats/img, z = code)  213.5322  224.6128
+  [stdout] MSE per pixel                     0.0098    0.0148
+  [stdout] PSNR (dB)                        21.1693   19.1989
+  [stdout] KL (nats/img)                        NaN   12.1164
+  [stdout] Negative ELBO (nats/img)             NaN  239.7297
+
+[Cell execution_count=13]
+  source (first line): idx = torch.arange(SLICE, SLICE + 10)
+  [figure] outputs/reconstructions_slice.png
+  [figure] outputs/reconstructions_CLS_A.png
+  [figure] outputs/reconstructions_CLS_B.png
+
+[Cell execution_count=14]
+  source (first line): per_class = pd.DataFrame({
+  [stdout]          class  FC-AE MSE  VAE MSE  VAE / FC-AE
+  [stdout] 0  T-shirt/top     0.0091   0.0143       1.5683
+  [stdout] 1      Trouser     0.0044   0.0075       1.6933
+  [stdout] 2     Pullover     0.0091   0.0145       1.5983
+  [stdout] 3        Dress     0.0090   0.0136       1.5100
+  [stdout] 4         Coat     0.0085   0.0134       1.5689
+  [stdout] 5       Sandal     0.0155   0.0220       1.4163
+  [stdout] 6        Shirt     0.0100   0.0145       1.4552
+  [stdout] 7      Sneaker     0.0075   0.0117       1.5612
+  [stdout] 8          Bag     0.0158   0.0220       1.3899
+  [stdout] 9   Ankle boot     0.0094   0.0145       1.5371
+  [figure] outputs/per_class_mse.png
+
+[Cell execution_count=15]
+  source (first line): class SmallCNN(nn.Module):
+  [stdout] [classifier] epoch 1/5  val acc 0.8592     4s
+  [stdout] [classifier] epoch 2/5  val acc 0.8812     5s
+  [stdout] [classifier] epoch 3/5  val acc 0.8896     7s
+  [stdout] [classifier] epoch 4/5  val acc 0.8992     8s
+  [stdout] [classifier] epoch 5/5  val acc 0.8998     9s
+  [stdout] classifier accuracy on real test images: 0.8984
+
+[Cell execution_count=16]
+  source (first line): def frechet_distance(f1, f2):
+  [stderr] /tmp/ipykernel_2581/4132796831.py:4: DeprecationWarning: The `disp` argument is deprecated and will be removed in SciPy 1.18.0.
+  [stderr]   covmean, _ = linalg.sqrtm(s1 @ s2, disp=False)
+  [stderr] /tmp/ipykernel_2581/4132796831.py:4: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  [stderr]   covmean, _ = linalg.sqrtm(s1 @ s2, disp=False)
+  [stdout] real-vs-real Fréchet distance (floor): 0.483   IS-style score of real images: 7.925
+  [stdout]                        classifier accuracy  Fréchet dist. to real test
+  [stdout] Real test images                    0.8984                      0.0000
+  [stdout] FC-AE reconstructions               0.8367                     20.6538
+  [stdout] VAE reconstructions                 0.7971                     44.6682
+
+[Cell execution_count=17]
+  source (first line): Z_ae_test,  Z_vae_test  = embed_all(fcae, X_test).cpu().numpy(), embed_all(vae, X_test).cpu().numpy()
+  [stdout]                               FC-AE  VAE (mu)
+  [stdout] linear-probe test accuracy   0.8050    0.7698
+  [stdout] active units (of 16)        16.0000    6.0000
+  [stdout] mean of codes               -0.4146    0.0021
+  [stdout] mean per-dim std             2.0734    0.3856
+  [stdout] min per-dim std              1.5714    0.0181
+  [stdout] max per-dim std              2.8579    1.0306
+  [stdout] 
+  [stdout] VAE KL per latent dimension (nats): [2.0209999084472656, 1.7280000448226929, 2.5989999771118164, 0.0010000000474974513, 2.6040000915527344, 0.0010000000474974513, 0.0, 0.0, 2.0940001010894775, 0.0, 0.0010000000474974513, 0.0010000000474974513, 0.0, 1.065000057220459, 0.0010000000474974513, 0.0010000000474974513]
+
+[Cell execution_count=18]
+  source (first line): cmap = plt.get_cmap("tab10")
+  [figure] outputs/latent_space.png
+  [figure] outputs/vae_kl_per_dim.png
+
+[Cell execution_count=19]
+  source (first line): @torch.no_grad()
+  [figure] outputs/samples_fcae_std.png
+  [figure] outputs/samples_fcae_fitted.png
+  [figure] outputs/samples_vae_std.png
+
+[Cell execution_count=20]
+  source (first line): gen_rows, hists = [], {"Real test images": class_histogram(prob_real)}
+  [stderr] /tmp/ipykernel_2581/4132796831.py:4: DeprecationWarning: The `disp` argument is deprecated and will be removed in SciPy 1.18.0.
+  [stderr]   covmean, _ = linalg.sqrtm(s1 @ s2, disp=False)
+  [stderr] /tmp/ipykernel_2581/4132796831.py:4: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  [stderr]   covmean, _ = linalg.sqrtm(s1 @ s2, disp=False)
+  [stdout]                                Fréchet dist. to real test (lower better)  IS-style score (higher better, max 10)  mean classifier confidence  classes covered (>=1% of samples)
+  [stdout] generator                                                                                                                                                                      
+  [stdout] FC-AE, N(0, I)                                                  291.7056                                  2.7429                      0.5949                                  9
+  [stdout] FC-AE, fitted Gaussian                                          102.5741                                  4.7599                      0.7368                                 10
+  [stdout] VAE, N(0, I)                                                     99.9158                                  5.2433                      0.7786                                 10
+  [stdout] Real train images (reference)                                     0.4834                                  7.9254                      0.9152                                 10
+  [figure] outputs/generated_class_distribution.png
+
+[Cell execution_count=21]
+  source (first line): xa = X_test[(y_test == CLS_A).nonzero()[0, 0]].unsqueeze(0)
+  [figure] outputs/interpolation_clsA_clsB.png
+  [stdout] classifier confidence along the path
+  [stdout]         0.00   0.11   0.22   0.33   0.44   0.56   0.67   0.78   0.89   1.00
+  [stdout] FC-AE  0.980  0.872  0.495  0.874  0.838  0.367  0.528  0.944  0.911  0.794
+  [stdout] VAE    0.982  0.928  0.594  0.635  0.607  0.514  0.899  0.576  0.755  0.793
+
+[Cell execution_count=22]
+  source (first line): summary = pd.DataFrame({
+  [stdout]                                               FC-AE           VAE
+  [stdout] parameters                             1.075488e+06  1.079600e+06
+  [stdout] training time (min)                    4.773000e-01  6.444000e-01
+  [stdout] test recon BCE (nats/img)              2.135322e+02  2.246128e+02
+  [stdout] test MSE per pixel                     9.800000e-03  1.480000e-02
+  [stdout] test PSNR (dB)                         2.116930e+01  1.919890e+01
+  [stdout] test negative ELBO (nats/img)                   NaN  2.397297e+02
+  [stdout] MSE Ankle boot (CLS_A)                 9.400000e-03  1.450000e-02
+  [stdout] MSE Coat (CLS_B)                       8.500000e-03  1.340000e-02
+  [stdout] classifier acc. on reconstructions     8.367000e-01  7.971000e-01
+  [stdout] linear-probe acc. on codes             8.050000e-01  7.698000e-01
+  [stdout] active latent units                    1.600000e+01  6.000000e+00
+  [stdout] sample Fréchet dist., N(0,I)           2.917056e+02  9.991580e+01
+  [stdout] sample IS-style score, N(0,I)          2.742900e+00  5.243300e+00
+  [stdout] sample Fréchet dist., fitted Gaussian  1.025741e+02           NaN
+  [stdout] 
+  [stdout] saved figures, CSVs and results.json to ./outputs/
+
+------------------------------------------------------------------------------
+
+Where each reported result comes from:
+  - Personal parameters                                          -> execution_count=1
+  - FashionMNIST loaded; 55,000 / 5,000 / 10,000 split           -> execution_count=4
+  - FC-AE trained 30 epochs (0.48 min), final val BCE 213.38     -> execution_count=9
+  - VAE trained 30 epochs (0.64 min), final val -ELBO 239.52      -> execution_count=10
+  - Test reconstruction metrics (BCE, MSE, PSNR, KL, -ELBO)      -> execution_count=12
+  - Per-class MSE                                                -> execution_count=14
+  - CNN classifier (test acc 0.8984), semantic metrics           -> execution_count=15,16
+  - Latent space: linear probe, active units, KL per dimension   -> execution_count=17,18
+  - Generation metrics (Fréchet distance, IS-style score)        -> execution_count=19,20
+  - Interpolation Ankle boot -> Coat                             -> execution_count=21
+  - Results summary, results.json                                -> execution_count=22
+
+Note: the notebook saved CSVs, model weights and results.json to ./outputs on the
+Colab machine. Only the executed notebook was downloaded, so outputs/ in this folder
+contains the figures extracted from the notebook, not those Colab-side files.
