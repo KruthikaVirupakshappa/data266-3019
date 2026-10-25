@@ -1,0 +1,341 @@
+==============================================================================
+RUN LOG — Virupakshappa_Kruthika_HW8.ipynb
+==============================================================================
+
+Environment (from notebook metadata and printed output):
+  Platform:     Google Colab, GPU runtime (metadata: gpuType=T4)
+  GPU:          Tesla T4 (printed by the setup cell)
+  Device:       cuda; training with fp16 autocast + GradScaler (USE_AMP=True),
+                all sampling and evaluation in fp32
+  PyTorch:      2.11.0+cu130
+  torchvision:  0.26.0+cu130
+  Setup:        none beyond the Colab defaults (no pip installs)
+  Random seed:  3019 (random / np.random / torch.manual_seed / torch.cuda.manual_seed_all;
+                fixed torch.Generator seeds for training shuffles, test-loss draws,
+                starting noise and sampler noise)
+  Dataset:      MNIST via torchvision.datasets.MNIST
+                (60,000 train / 10,000 test; 28x28 grayscale, scaled to [-1, 1])
+
+This log is generated directly from the stdout/stderr that Colab captured in each
+code cell's outputs during a single in-order, top-to-bottom execution (code cells
+ran with execution_count 1 through 31, zero errors, no stack traces).
+
+Timestamps: Colab does not record per-cell wall-clock timestamps in the saved .ipynb,
+so none are available. The bracketed seconds at the end of each training-epoch line
+are seconds since training started, and the "s / 1000 images" values are measured
+sampling times; together they serve as the timing record.
+
+Download progress bars are shortened to their final line. Figures are marked [figure]
+and were extracted from the notebook into outputs/. Nothing below was typed by hand.
+
+------------------------------------------------------------------------------
+
+[Cell execution_count=1]
+  source (first line): SID4         = 3019
+  [stdout] SID4=3019  SEED=3019  SLICE=19  HP_ID=1  CLS_A=9  CLS_B=1
+
+[Cell execution_count=2]
+  source (first line): import os, time, json, math, random
+  [stdout] torch 2.11.0+cu130 | torchvision 0.26.0+cu130
+  [stdout] device: cuda
+  [stdout] GPU: Tesla T4
+
+[Cell execution_count=3]
+  source (first line): T          = 100        # diffusion steps
+  [stdout] {'T': 100, 'BETA_START': 0.0001, 'BETA_END': 0.02, 'BATCH_SIZE': 128, 'EPOCHS': 50, 'LR': 0.0002, 'GRAD_CLIP': 1.0, 'EMA_DECAY': 0.999, 'BASE_CH': 64, 'TIME_DIM': 256, 'USE_AMP': True, 'CLIP_X0': True, 'N_EVAL': 5000, 'CLF_EPOCHS': 3, 'SEED': 3019}
+
+[Cell execution_count=4]
+  source (first line): train_raw = torchvision.datasets.MNIST("./data", train=True,  download=True)
+  [stderr] 100%|██████████| 9.91M/9.91M [00:01<00:00, 5.79MB/s]
+  [stderr] 100%|██████████| 28.9k/28.9k [00:00<00:00, 134kB/s]
+  [stderr] 100%|██████████| 1.65M/1.65M [00:01<00:00, 1.30MB/s]
+  [stderr] 100%|██████████| 4.54k/4.54k [00:00<00:00, 10.8MB/s]
+  [stdout] train (60000, 1, 28, 28)  test (10000, 1, 28, 28)  range [-1, 1]
+  [figure] outputs/dataset_examples.png
+
+[Cell execution_count=5]
+  source (first line): betas      = torch.linspace(BETA_START, BETA_END, T, device=device)        # beta_1 ... beta_T
+  [stdout] t=  1  beta=0.00010  alpha_bar=0.9999  signal coef=1.000  noise coef=0.010  SNR= 9997.341
+  [stdout] t= 10  beta=0.00191  alpha_bar=0.9900  signal coef=0.995  noise coef=0.100  SNR=   98.982
+  [stdout] t= 25  beta=0.00492  alpha_bar=0.9390  signal coef=0.969  noise coef=0.247  SNR=   15.401
+  [stdout] t= 50  beta=0.00995  alpha_bar=0.7772  signal coef=0.882  noise coef=0.472  SNR=    3.488
+  [stdout] t= 75  beta=0.01497  alpha_bar=0.5666  signal coef=0.753  noise coef=0.658  SNR=    1.307
+  [stdout] t=100  beta=0.02000  alpha_bar=0.3636  signal coef=0.603  noise coef=0.798  SNR=    0.571
+
+[Cell execution_count=6]
+  source (first line): fig, axes = plt.subplots(1, 4, figsize=(18, 3.4))
+  [figure] outputs/noise_schedule.png
+  [stdout] x_T pixel mean -0.457, std 0.875   (N(0, I): mean 0, std 1)
+
+[Cell execution_count=7]
+  source (first line): set_seed(SEED)
+  [stdout] max |std(chain residual) - sqrt(1 - alpha_bar_t)| over all t = 0.0006
+  [figure] outputs/closed_form_check.png
+
+[Cell execution_count=8]
+  source (first line): show_t = [0, 1, 10, 25, 50, 75, 100]       # t = 0 is the clean image x0
+  [figure] outputs/forward_diffusion.png
+
+[Cell execution_count=9]
+  source (first line): class TimeEmbedding(nn.Module):
+  [stdout] conv layers: 21   parameters: 2.26 M
+  [stdout] input (8, 1, 28, 28) -> output (8, 1, 28, 28)
+
+[Cell execution_count=10]
+  source (first line): @torch.no_grad()
+
+[Cell execution_count=11]
+  source (first line): if LOAD_CHECKPOINT and os.path.exists(CKPT_PATH):
+  [stdout] epoch  1/50  train 0.1284  test(EMA) 0.4201  [36s]
+  [stdout] epoch  2/50  train 0.0707  test(EMA) 0.1920  [69s]
+  [stdout] epoch  3/50  train 0.0652  test(EMA) 0.1195  [104s]
+  [stdout] epoch  4/50  train 0.0628  test(EMA) 0.0882  [138s]
+  [stdout] epoch  5/50  train 0.0608  test(EMA) 0.0723  [173s]
+  [stdout] epoch  6/50  train 0.0597  test(EMA) 0.0644  [207s]
+  [stdout] epoch  7/50  train 0.0588  test(EMA) 0.0604  [242s]
+  [stdout] epoch  8/50  train 0.0580  test(EMA) 0.0582  [276s]
+  [stdout] epoch  9/50  train 0.0578  test(EMA) 0.0570  [311s]
+  [stdout] epoch 10/50  train 0.0575  test(EMA) 0.0562  [345s]
+  [stdout] epoch 11/50  train 0.0566  test(EMA) 0.0556  [380s]
+  [stdout] epoch 12/50  train 0.0565  test(EMA) 0.0552  [414s]
+  [stdout] epoch 13/50  train 0.0563  test(EMA) 0.0549  [448s]
+  [stdout] epoch 14/50  train 0.0555  test(EMA) 0.0546  [483s]
+  [stdout] epoch 15/50  train 0.0556  test(EMA) 0.0543  [517s]
+  [stdout] epoch 16/50  train 0.0554  test(EMA) 0.0541  [552s]
+  [stdout] epoch 17/50  train 0.0552  test(EMA) 0.0539  [586s]
+  [stdout] epoch 18/50  train 0.0553  test(EMA) 0.0538  [620s]
+  [stdout] epoch 19/50  train 0.0549  test(EMA) 0.0536  [655s]
+  [stdout] epoch 20/50  train 0.0549  test(EMA) 0.0535  [689s]
+  [stdout] epoch 21/50  train 0.0545  test(EMA) 0.0533  [724s]
+  [stdout] epoch 22/50  train 0.0542  test(EMA) 0.0532  [758s]
+  [stdout] epoch 23/50  train 0.0545  test(EMA) 0.0531  [792s]
+  [stdout] epoch 24/50  train 0.0541  test(EMA) 0.0530  [827s]
+  [stdout] epoch 25/50  train 0.0541  test(EMA) 0.0529  [861s]
+  [stdout] epoch 26/50  train 0.0540  test(EMA) 0.0529  [896s]
+  [stdout] epoch 27/50  train 0.0539  test(EMA) 0.0528  [930s]
+  [stdout] epoch 28/50  train 0.0537  test(EMA) 0.0527  [964s]
+  [stdout] epoch 29/50  train 0.0538  test(EMA) 0.0526  [999s]
+  [stdout] epoch 30/50  train 0.0537  test(EMA) 0.0526  [1033s]
+  [stdout] epoch 31/50  train 0.0536  test(EMA) 0.0525  [1068s]
+  [stdout] epoch 32/50  train 0.0538  test(EMA) 0.0524  [1102s]
+  [stdout] epoch 33/50  train 0.0531  test(EMA) 0.0524  [1137s]
+  [stdout] epoch 34/50  train 0.0532  test(EMA) 0.0523  [1171s]
+  [stdout] epoch 35/50  train 0.0533  test(EMA) 0.0523  [1206s]
+  [stdout] epoch 36/50  train 0.0531  test(EMA) 0.0522  [1240s]
+  [stdout] epoch 37/50  train 0.0532  test(EMA) 0.0522  [1275s]
+  [stdout] epoch 38/50  train 0.0531  test(EMA) 0.0521  [1309s]
+  [stdout] epoch 39/50  train 0.0533  test(EMA) 0.0521  [1343s]
+  [stdout] epoch 40/50  train 0.0532  test(EMA) 0.0521  [1378s]
+  [stdout] epoch 41/50  train 0.0530  test(EMA) 0.0520  [1412s]
+  [stdout] epoch 42/50  train 0.0528  test(EMA) 0.0520  [1446s]
+  [stdout] epoch 43/50  train 0.0528  test(EMA) 0.0519  [1481s]
+  [stdout] epoch 44/50  train 0.0531  test(EMA) 0.0519  [1515s]
+  [stdout] epoch 45/50  train 0.0527  test(EMA) 0.0518  [1550s]
+  [stdout] epoch 46/50  train 0.0526  test(EMA) 0.0518  [1584s]
+  [stdout] epoch 47/50  train 0.0529  test(EMA) 0.0518  [1618s]
+  [stdout] epoch 48/50  train 0.0526  test(EMA) 0.0517  [1653s]
+  [stdout] epoch 49/50  train 0.0525  test(EMA) 0.0517  [1687s]
+  [stdout] epoch 50/50  train 0.0524  test(EMA) 0.0517  [1722s]
+  [stdout] saved ./outputs/ddpm_mnist.pt
+
+[Cell execution_count=12]
+  source (first line): sl = np.array(step_losses)
+  [figure] outputs/training_loss.png
+  [stdout] first 100 batches mean 0.2754  |  last epoch train 0.0524  |  final test (EMA) 0.0517  |  best test 0.0517 (epoch 50)  |  training time 28.7 min
+
+[Cell execution_count=13]
+  source (first line): @torch.no_grad()
+  [figure] outputs/loss_per_timestep.png
+  [stdout] loss at t = {1: 0.1484, 5: 0.1175, 10: 0.0991, 25: 0.0646, 50: 0.0397, 75: 0.0293, 100: 0.024}
+
+[Cell execution_count=14]
+  source (first line): @torch.no_grad()
+  [figure] outputs/one_step_denoising.png
+
+[Cell execution_count=15]
+  source (first line): PRIORS = ["standard", "matched"]
+  [figure] outputs/priors.png
+  [stdout] mean pixel value: true x_T -0.457 | standard -0.001 | matched -0.446
+
+[Cell execution_count=16]
+  source (first line): def t_batch(i, n):
+
+[Cell execution_count=17]
+  source (first line): snap_t = [100, 80, 60, 40, 30, 20, 10, 5, 1]
+  [figure] outputs/samples_ddpm100.png
+
+[Cell execution_count=18]
+  source (first line): for prior in ["matched", "standard"]:
+  [figure] outputs/ddpm_trajectory_matched.png
+  [figure] outputs/ddpm_trajectory_standard.png
+
+[Cell execution_count=19]
+  source (first line): def ddim_timesteps(S):
+  [stdout] DDIM-50 timesteps (paper t): [100, 98, 96, 94, 92, 90] ... [7, 5, 3, 1]
+  [stdout] DDIM-20 timesteps (paper t): [100, 95, 90, 84, 79, 74] ... [17, 11, 6, 1]
+
+[Cell execution_count=20]
+  source (first line): x_T_chk = to_prior(z_show, "matched")
+  [stdout] DDPM vs DDIM(eta=1, S=100), same x_T and seed:  max |diff| = 2.00e-04
+  [stdout] DDIM(eta=0) with two different noise seeds:     max |diff| = 0.00e+00
+  [stdout] DDPM with two different noise seeds:            max |diff| = 2.00e+00  (stochastic)
+
+[Cell execution_count=21]
+  source (first line): def timed(fn):
+  [figure] outputs/samples_ddpm_vs_ddim.png
+
+[Cell execution_count=22]
+  source (first line): cols = 16
+  [figure] outputs/same_noise_columns.png
+
+[Cell execution_count=23]
+  source (first line): snap20 = [i + 1 for i in ddim_timesteps(20)][::2] + [1]
+  [figure] outputs/ddim20_trajectory.png
+
+[Cell execution_count=24]
+  source (first line): class MNISTClassifier(nn.Module):
+  [stdout] classifier test accuracy: 0.9927
+  [stdout] FD of 5000 real training images vs test set (floor): 5.33
+  [stderr] /tmp/ipykernel_1247/2599461511.py:39: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  [stderr]   covmean = linalg.sqrtm(c1 @ c2)
+
+[Cell execution_count=25]
+  source (first line): z_eval = make_z(N_EVAL, SEED + 100)
+  [stderr] /tmp/ipykernel_1247/2599461511.py:39: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  [stderr]   covmean = linalg.sqrtm(c1 @ c2)
+  [stdout] standard DDPM (100 steps)  done, 30.00 s / 1000 images
+  [stdout] standard DDIM (50 steps)   done, 14.88 s / 1000 images
+  [stdout] standard DDIM (20 steps)   done, 6.00 s / 1000 images
+  [stdout] matched  DDPM (100 steps)  done, 29.92 s / 1000 images
+  [stdout] matched  DDIM (50 steps)   done, 14.98 s / 1000 images
+  [stdout] matched  DDIM (20 steps)   done, 5.95 s / 1000 images
+  [stdout] 
+  [stdout]                            NFE       FD  mean conf  % conf>0.9  class entropy (bits)  sec / 1000 imgs
+  [stdout] prior    sampler                                                                                     
+  [stdout] standard DDPM (100 steps)  100  656.127      0.859       59.54                 2.890           30.000
+  [stdout]          DDIM (50 steps)    50  793.492      0.836       52.22                 2.726           14.880
+  [stdout]          DDIM (20 steps)    20  784.962      0.835       51.88                 2.726            5.999
+  [stdout] matched  DDPM (100 steps)  100  310.311      0.891       68.70                 2.995           29.925
+  [stdout]          DDIM (50 steps)    50  497.563      0.859       60.22                 2.867           14.976
+  [stdout]          DDIM (20 steps)    20  501.182      0.857       60.02                 2.869            5.953
+  [stdout] -        real test images    0    5.329      0.989       97.00                 3.318              NaN
+
+[Cell execution_count=26]
+  source (first line): fig, axes = plt.subplots(1, 2, figsize=(15, 4))
+  [figure] outputs/class_and_confidence.png
+
+[Cell execution_count=27]
+  source (first line): pairs = [("DDIM (50 steps)", "DDIM (20 steps)"), ("DDPM (100 steps)", "DDIM (50 steps)"), ("DDPM (100 steps)", "DDIM (20 steps)")]
+  [stdout]                                                 mean pixel RMSE ([-1,1] scale)  same predicted digit (%)
+  [stdout] prior    pair                                                                                           
+  [stdout] standard DDIM (50 steps)  vs  DDIM (20 steps)                            0.018                     98.44
+  [stdout]          DDPM (100 steps)  vs  DDIM (50 steps)                           0.569                     48.10
+  [stdout]          DDPM (100 steps)  vs  DDIM (20 steps)                           0.562                     48.62
+  [stdout] matched  DDIM (50 steps)  vs  DDIM (20 steps)                            0.012                     98.10
+  [stdout]          DDPM (100 steps)  vs  DDIM (50 steps)                           0.362                     52.80
+  [stdout]          DDPM (100 steps)  vs  DDIM (20 steps)                           0.360                     53.22
+
+[Cell execution_count=28]
+  source (first line): S_LIST = [100, 50, 20, 10, 5]
+  [stderr] /tmp/ipykernel_1247/2599461511.py:39: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  [stderr]   covmean = linalg.sqrtm(c1 @ c2)
+  [stdout]    prior  eta  steps  clip x0      FD  mean conf  % conf>0.9  class entropy (bits)  sec / 1000 imgs
+  [stdout] standard  0.0    100     True 796.554      0.836       52.56                 2.727           29.954
+  [stdout] standard  0.0     50     True 793.492      0.836       52.22                 2.726           14.886
+  [stdout] standard  0.0     20     True 784.962      0.835       51.88                 2.726            5.978
+  [stdout] standard  0.0     10     True 770.583      0.832       51.68                 2.731            2.986
+  [stdout] standard  0.0      5     True 743.856      0.826       50.68                 2.747            1.494
+  [stdout] standard  1.0    100     True 656.254      0.859       59.54                 2.890           29.954
+  [stdout] standard  1.0     50     True 662.723      0.862       60.28                 2.896           14.954
+  [stdout] standard  1.0     20     True 659.349      0.859       59.02                 2.896            5.954
+  [stdout] standard  1.0     10     True 643.050      0.858       58.52                 2.878            2.990
+  [stdout] standard  1.0      5     True 625.252      0.841       54.68                 2.877            1.484
+  [stdout]  matched  0.0    100     True 496.397      0.859       60.34                 2.868           30.007
+  [stdout]  matched  0.0     50     True 497.563      0.859       60.22                 2.867           14.943
+  [stdout]  matched  0.0     20     True 501.182      0.857       60.02                 2.869            5.957
+  [stdout]  matched  0.0     10     True 510.269      0.854       59.36                 2.869            2.976
+  [stdout]  matched  0.0      5     True 531.377      0.850       58.12                 2.874            1.492
+  [stdout]  matched  1.0    100     True 310.215      0.891       68.72                 2.995           29.830
+  [stdout]  matched  1.0     50     True 317.937      0.887       67.78                 2.992           14.874
+  [stdout]  matched  1.0     20     True 329.689      0.889       68.24                 2.981            5.947
+  [stdout]  matched  1.0     10     True 347.969      0.881       66.24                 2.983            2.969
+  [stdout]  matched  1.0      5     True 406.573      0.871       63.46                 2.955            1.484
+  [stdout]  matched  1.0    100    False 309.786      0.891       68.70                 2.996           29.782
+  [stdout]  matched  0.0     20    False 500.818      0.857       60.02                 2.870            5.955
+
+[Cell execution_count=29]
+  source (first line): fig, axes = plt.subplots(1, 3, figsize=(17, 4.2))
+  [figure] outputs/ablation_steps.png
+  [figure] outputs/clip_ablation_ddim20.png
+
+[Cell execution_count=30]
+  source (first line): p50, c50 = preds["matched", "DDIM (50 steps)"], confs["matched", "DDIM (50 steps)"]
+  [figure] outputs/ddim_interpolation.png
+
+[Cell execution_count=31]
+  source (first line): summary = {
+  [stdout] {
+  [stdout]   "parameters (M)": 2.26,
+  [stdout]   "training time (min)": 28.7,
+  [stdout]   "first-100-batch train loss": 0.2754,
+  [stdout]   "final train loss": 0.0524,
+  [stdout]   "final test loss (EMA)": 0.0517,
+  [stdout]   "loss at t=1 / t=50 / t=100": [
+  [stdout]     0.1484,
+  [stdout]     0.0397,
+  [stdout]     0.024
+  [stdout]   ],
+  [stdout]   "classifier test acc": 0.9927,
+  [stdout]   "FD floor (real)": 5.33,
+  [stdout]   "max|DDPM - DDIM(eta=1,S=100)|": 0.00020009279251098633,
+  [stdout]   "max|DDIM run1 - run2|": 0.0,
+  [stdout]   "max|DDPM run1 - run2|": 1.9996681213378906
+  [stdout] }
+  [stdout] 
+  [stdout]                            NFE       FD  mean conf  % conf>0.9  class entropy (bits)  sec / 1000 imgs
+  [stdout] prior    sampler                                                                                     
+  [stdout] standard DDPM (100 steps)  100  656.127      0.859       59.54                 2.890           30.000
+  [stdout]          DDIM (50 steps)    50  793.492      0.836       52.22                 2.726           14.880
+  [stdout]          DDIM (20 steps)    20  784.962      0.835       51.88                 2.726            5.999
+  [stdout] matched  DDPM (100 steps)  100  310.311      0.891       68.70                 2.995           29.925
+  [stdout]          DDIM (50 steps)    50  497.563      0.859       60.22                 2.867           14.976
+  [stdout]          DDIM (20 steps)    20  501.182      0.857       60.02                 2.869            5.953
+  [stdout] -        real test images    0    5.329      0.989       97.00                 3.318              NaN
+  [stdout] 
+  [stdout]                                                 mean pixel RMSE ([-1,1] scale)  same predicted digit (%)
+  [stdout] prior    pair                                                                                           
+  [stdout] standard DDIM (50 steps)  vs  DDIM (20 steps)                            0.018                     98.44
+  [stdout]          DDPM (100 steps)  vs  DDIM (50 steps)                           0.569                     48.10
+  [stdout]          DDPM (100 steps)  vs  DDIM (20 steps)                           0.562                     48.62
+  [stdout] matched  DDIM (50 steps)  vs  DDIM (20 steps)                            0.012                     98.10
+  [stdout]          DDPM (100 steps)  vs  DDIM (50 steps)                           0.362                     52.80
+  [stdout]          DDPM (100 steps)  vs  DDIM (20 steps)                           0.360                     53.22
+
+------------------------------------------------------------------------------
+
+Where each reported result comes from:
+  - Personal parameters                                          -> execution_count=1
+  - MNIST loaded; 60,000 / 10,000                                -> execution_count=4
+  - Schedule values (alpha_bar_T = 0.3636), x_T pixel stats      -> execution_count=5,6
+  - Closed form vs step-by-step chain (max err 0.0006)           -> execution_count=7
+  - Forward diffusion figure                                     -> execution_count=8
+  - U-Net: 21 conv layers, 2.26 M parameters                     -> execution_count=9
+  - Training, 50 epochs (28.7 min), final train 0.0524,
+    final EMA test 0.0517                                        -> execution_count=11,12
+  - Loss per timestep                                            -> execution_count=13
+  - Priors (mean pixel: true x_T -0.457, matched -0.446)         -> execution_count=15
+  - DDPM samples and trajectories                                -> execution_count=17,18
+  - DDPM == DDIM(eta=1, S=100) check, determinism checks         -> execution_count=20
+  - DDPM vs DDIM-50 vs DDIM-20 grids                             -> execution_count=21,22,23
+  - Classifier (test acc 0.9927), FD floor 5.33                  -> execution_count=24
+  - Sampler comparison table (FD, confidence, entropy, time)     -> execution_count=25
+  - Class histogram / confidence distribution                    -> execution_count=26
+  - Sampler agreement (RMSE, same predicted digit)               -> execution_count=27
+  - Steps / eta / clipping ablation                              -> execution_count=28,29
+  - DDIM interpolation 9 -> 1                                    -> execution_count=30
+  - Summary, metrics.json                                        -> execution_count=31
+
+Note: the notebook saved the checkpoint (ddpm_mnist.pt), CSVs and metrics.json to
+./outputs on the Colab machine. Only the executed notebook was downloaded, so outputs/
+in this folder contains the figures extracted from the notebook, not those Colab-side
+files.
