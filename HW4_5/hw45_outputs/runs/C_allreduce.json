@@ -1,0 +1,55 @@
+{
+  "config": {
+    "mode": "allreduce",
+    "out": "/kaggle/working/hw45/runs/C_allreduce.json",
+    "data": "hw45_data.pt",
+    "batch_size": 32,
+    "accum": 1,
+    "epochs": 4,
+    "amp": false,
+    "grad_ckpt": false,
+    "optim": "adamw",
+    "steps": 3,
+    "warmup_steps": 1,
+    "no_sync": false,
+    "numel": 109484547
+  },
+  "world_size": 2,
+  "phys_gpu": "0",
+  "gpu": "Tesla T4",
+  "torch": "2.13.0+cu130",
+  "status": "ok",
+  "allreduce": [
+    {
+      "bytes": 1048576,
+      "time_ms": 0.31959214998096286,
+      "algbw_gbs": 3.280981713920259,
+      "busbw_gbs": 3.280981713920259
+    },
+    {
+      "bytes": 16777216,
+      "time_ms": 4.20392924997941,
+      "algbw_gbs": 3.990841663208812,
+      "busbw_gbs": 3.990841663208812
+    },
+    {
+      "bytes": 67108864,
+      "time_ms": 16.672379900001033,
+      "algbw_gbs": 4.025152042030655,
+      "busbw_gbs": 4.025152042030655
+    },
+    {
+      "bytes": 268435456,
+      "time_ms": 66.68959134999568,
+      "algbw_gbs": 4.025147711450438,
+      "busbw_gbs": 4.025147711450438
+    },
+    {
+      "bytes": 437938188,
+      "time_ms": 108.99015959998906,
+      "algbw_gbs": 4.018144294928108,
+      "busbw_gbs": 4.018144294928108
+    }
+  ],
+  "wall_s": 19.947795391082764
+}

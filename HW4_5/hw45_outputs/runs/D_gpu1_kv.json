@@ -1,0 +1,67 @@
+{
+  "mode": "kv",
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "gpu_memory_utilization": 0.85,
+  "kv_bytes_per_token": 28672,
+  "num_layers": 28,
+  "num_kv_heads": 2,
+  "head_dim": 128,
+  "model_max_position": 32768,
+  "kv_sweep": [
+    {
+      "context_tokens": 1024,
+      "batch": 8,
+      "kv_gib_per_request": 0.02734375,
+      "kv_gib_batch": 0.21875,
+      "status": "ok",
+      "seconds": 3.929491230000167,
+      "generated": 128
+    },
+    {
+      "context_tokens": 2048,
+      "batch": 8,
+      "kv_gib_per_request": 0.0546875,
+      "kv_gib_batch": 0.4375,
+      "status": "ok",
+      "seconds": 7.900048882000192,
+      "generated": 128
+    },
+    {
+      "context_tokens": 4096,
+      "batch": 8,
+      "kv_gib_per_request": 0.109375,
+      "kv_gib_batch": 0.875,
+      "status": "ok",
+      "seconds": 26.23726138799975,
+      "generated": 128
+    },
+    {
+      "context_tokens": 8192,
+      "batch": 8,
+      "kv_gib_per_request": 0.21875,
+      "kv_gib_batch": 1.75,
+      "status": "ok",
+      "seconds": 89.94523106999986,
+      "generated": 128
+    },
+    {
+      "context_tokens": 16384,
+      "batch": 8,
+      "kv_gib_per_request": 0.4375,
+      "kv_gib_batch": 3.5,
+      "status": "ok",
+      "seconds": 340.82303079599933,
+      "generated": 128
+    },
+    {
+      "context_tokens": 32768,
+      "batch": 8,
+      "kv_gib_per_request": 0.875,
+      "kv_gib_batch": 7.0,
+      "status": "ok",
+      "seconds": 1324.7987098740014,
+      "generated": 128
+    }
+  ],
+  "wall_s": 1874.0320551395416
+}

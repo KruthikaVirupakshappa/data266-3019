@@ -1,0 +1,7 @@
+{"world_size": 1, "phys_gpu": "1", "gpu": "Tesla T4", "torch": "2.13.0+cu130", "status": "oom", "optimizer_used": "torch.optim.AdamW", "effective_batch": 256, "steps_per_epoch": 14, "total_optimizer_steps": 14, "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 384.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 288.81 MiB is free. Including non-PyTorch memory, this process has 14.28 GiB memory in use. Of the allocated memory 14.13 GiB is allocated by PyTorch, and 22.13 MiB is reserved by PyTorch but unallocat", "peak_mem_allocated_gb": 14.13072919845581, "peak_mem_reserved_gb": 14.24609375, "gpu_monitor": {"n_samples": 3, "sm_clock_mean_mhz": 625.0, "sm_clock_min_mhz": 585.0, "temp_max_c": 73.0, "power_mean_w": 56.50666666666666, "util_mean_pct": 51.666666666666664}}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2773.40it/s]
+[W1028 02:10:13.338338305 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 402653184 bytes (free: 202178560, total: 15636037632).
+[W1028 02:10:15.630203990 CUDACachingAllocator.cpp:3933] memory allocation failed with OOM on device 0 while trying to allocate 402653184 bytes (free: 302841856, total: 15636037632).

@@ -1,0 +1,5 @@
+,Technique,ref,mem_saved_gb,throughput_lost_pct,max_batch,baseline_max_batch,GB saved per 1% throughput lost
+1,Gradient accumulation,physical batch 128,6.786837577819824,-2.6314474979863167,unbounded (effective),128,∞ (no throughput cost)
+2,Mixed precision,"baseline, batch 32",0.7191662788391113,-212.76699924068495,256,128,∞ (no throughput cost)
+3,8-bit optimiser,"baseline, batch 32",0.6454133987426758,3.80245374405237,128,128,0.16973602893978734
+4,Gradient checkpointing,"baseline, batch 32",1.6491384506225586,29.152913331882356,512,128,0.05656856424085134

@@ -1,0 +1,6 @@
+{"epoch": 1, "train_loss": 1.012059301648821, "val_loss": 0.986310037612915, "val_acc": 0.46266666666666667, "test_acc": 0.4613333333333333, "train_time_s": 75.86903913299989, "samples_per_s": 46.1321250406827}
+{"world_size": 1, "phys_gpu": "0", "gpu": "Tesla T4", "torch": "2.13.0+cu130", "status": "ok", "optimizer_used": "torch.optim.AdamW", "effective_batch": 64, "steps_per_epoch": 55, "total_optimizer_steps": 55, "total_time_s": 87.42937409199999, "train_time_s": 75.86903913299989, "samples_per_s": 46.1321250406827, "epoch_time_s": 75.86903913299989, "best_epoch": 1, "test_acc_best_epoch": 0.4613333333333333, "test_acc_final": 0.4613333333333333, "val_acc_best_epoch": 0.46266666666666667, "peak_mem_allocated_gb": 6.106814384460449, "peak_mem_reserved_gb": 6.265625, "gpu_monitor": {"n_samples": 85, "sm_clock_mean_mhz": 781.2352941176471, "sm_clock_min_mhz": 600.0, "temp_max_c": 81.0, "power_mean_w": 65.20635294117648, "util_mean_pct": 98.41176470588235}}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2832.76it/s]

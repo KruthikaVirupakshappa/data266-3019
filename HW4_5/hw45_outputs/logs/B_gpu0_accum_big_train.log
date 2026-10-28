@@ -1,0 +1,9 @@
+{"epoch": 1, "train_loss": 1.0340989114216397, "val_loss": 1.002752802213033, "val_acc": 0.45866666666666667, "test_acc": 0.45866666666666667, "train_time_s": 74.02245341700018, "samples_per_s": 47.282950489130656}
+{"epoch": 2, "train_loss": 1.000902571814401, "val_loss": 0.9767366196314494, "val_acc": 0.48533333333333334, "test_acc": 0.47333333333333333, "train_time_s": 72.80855442399934, "samples_per_s": 48.07127442220335}
+{"epoch": 3, "train_loss": 0.9660667747770036, "val_loss": 0.9350613996187845, "val_acc": 0.6106666666666667, "test_acc": 0.5533333333333333, "train_time_s": 72.47506407299988, "samples_per_s": 48.292471966284225}
+{"epoch": 4, "train_loss": 0.920758764062609, "val_loss": 0.9093170836766561, "val_acc": 0.624, "test_acc": 0.5626666666666666, "train_time_s": 72.7371589610002, "samples_per_s": 48.11845898293347}
+{"world_size": 1, "phys_gpu": "0", "gpu": "Tesla T4", "torch": "2.13.0+cu130", "status": "ok", "optimizer_used": "torch.optim.AdamW", "effective_batch": 256, "steps_per_epoch": 14, "total_optimizer_steps": 56, "total_time_s": 339.13399359699997, "train_time_s": 292.0432308749996, "samples_per_s": 47.938108197386306, "epoch_time_s": 73.0108077187499, "best_epoch": 4, "test_acc_best_epoch": 0.5626666666666666, "test_acc_final": 0.5626666666666666, "val_acc_best_epoch": 0.624, "peak_mem_allocated_gb": 4.165131092071533, "peak_mem_reserved_gb": 4.412109375, "gpu_monitor": {"n_samples": 325, "sm_clock_mean_mhz": 788.723076923077, "sm_clock_min_mhz": 585.0, "temp_max_c": 81.0, "power_mean_w": 65.44273846153845, "util_mean_pct": 99.26461538461538}}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2931.70it/s]

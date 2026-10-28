@@ -1,0 +1,14 @@
+{"world_size": 2, "phys_gpu": "1", "gpu": "Tesla T4", "torch": "2.13.0+cu130", "status": "ok", "optimizer_used": "torch.optim.AdamW", "step_time_s": 0.182167991350002, "step_time_std_s": 0.004245147400734169, "samples_per_s": 87.83101730127204, "samples_per_s_per_gpu": 43.91550865063602, "peak_mem_allocated_gb": 2.501014232635498, "peak_mem_reserved_gb": 2.6640625, "gpu_monitor": {"n_samples": 9, "sm_clock_mean_mhz": 1036.6666666666667, "sm_clock_min_mhz": 585.0, "temp_max_c": 51.0, "power_mean_w": 64.20222222222222, "util_mean_pct": 79.44444444444444}}
+{"world_size": 2, "phys_gpu": "0", "gpu": "Tesla T4", "torch": "2.13.0+cu130", "status": "ok", "optimizer_used": "torch.optim.AdamW", "step_time_s": 0.20995751917498637, "step_time_std_s": 0.001601376654450107, "samples_per_s": 76.20589185312771, "samples_per_s_per_gpu": 38.102945926563855, "peak_mem_allocated_gb": 2.501014232635498, "peak_mem_reserved_gb": 2.6640625, "gpu_monitor": {"n_samples": 11, "sm_clock_mean_mhz": 733.6363636363636, "sm_clock_min_mhz": 585.0, "temp_max_c": 75.0, "power_mean_w": 62.061818181818175, "util_mean_pct": 80.9090909090909}}
+
+*****************************************
+Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+*****************************************
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2677.28it/s]
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2601.23it/s]

@@ -1,0 +1,5 @@
+{"world_size": 1, "phys_gpu": "0", "gpu": "Tesla T4", "torch": "2.13.0+cu130", "status": "ok", "optimizer_used": "torch.optim.AdamW", "step_time_s": 0.8842314150001584, "step_time_std_s": 0.0020763990000887134, "samples_per_s": 36.18962124298, "samples_per_s_per_gpu": 36.18962124298, "peak_mem_allocated_gb": 2.084632396697998, "peak_mem_reserved_gb": 2.205078125, "gpu_monitor": {"n_samples": 4, "sm_clock_mean_mhz": 780.0, "sm_clock_min_mhz": 690.0, "temp_max_c": 73.0, "power_mean_w": 60.68, "util_mean_pct": 58.5}}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2804.97it/s]

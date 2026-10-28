@@ -1,0 +1,56 @@
+{
+  "config": {
+    "mode": "train",
+    "out": "/kaggle/working/hw45/runs/A_gpu0_bs128.json",
+    "data": "hw45_data.pt",
+    "batch_size": 128,
+    "accum": 1,
+    "epochs": 1,
+    "amp": false,
+    "grad_ckpt": false,
+    "optim": "adamw",
+    "steps": 3,
+    "warmup_steps": 1,
+    "no_sync": false,
+    "numel": 109484547
+  },
+  "world_size": 1,
+  "phys_gpu": "0",
+  "gpu": "Tesla T4",
+  "torch": "2.13.0+cu130",
+  "status": "ok",
+  "optimizer_used": "torch.optim.AdamW",
+  "effective_batch": 128,
+  "steps_per_epoch": 28,
+  "total_optimizer_steps": 28,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.020582218170166,
+      "val_loss": 1.0002927373250325,
+      "val_acc": 0.45866666666666667,
+      "test_acc": 0.45866666666666667,
+      "train_time_s": 75.997546779,
+      "samples_per_s": 46.05411817012936
+    }
+  ],
+  "total_time_s": 87.57743046900009,
+  "train_time_s": 75.997546779,
+  "samples_per_s": 46.05411817012936,
+  "epoch_time_s": 75.997546779,
+  "best_epoch": 1,
+  "test_acc_best_epoch": 0.45866666666666667,
+  "test_acc_final": 0.45866666666666667,
+  "val_acc_best_epoch": 0.45866666666666667,
+  "peak_mem_allocated_gb": 10.951968669891357,
+  "peak_mem_reserved_gb": 11.0859375,
+  "gpu_monitor": {
+    "n_samples": 85,
+    "sm_clock_mean_mhz": 769.7647058823529,
+    "sm_clock_min_mhz": 555.0,
+    "temp_max_c": 81.0,
+    "power_mean_w": 64.09788235294117,
+    "util_mean_pct": 98.43529411764706
+  },
+  "wall_s": 99.42928338050842
+}

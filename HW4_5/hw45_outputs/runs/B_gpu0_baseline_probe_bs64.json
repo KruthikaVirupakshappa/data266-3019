@@ -1,0 +1,42 @@
+{
+  "config": {
+    "mode": "probe",
+    "out": "/kaggle/working/hw45/runs/B_gpu0_baseline_probe_bs64.json",
+    "data": "hw45_data.pt",
+    "batch_size": 64,
+    "accum": 1,
+    "epochs": 4,
+    "amp": false,
+    "grad_ckpt": false,
+    "optim": "adamw",
+    "steps": 2,
+    "warmup_steps": 1,
+    "no_sync": false,
+    "numel": 109484547
+  },
+  "world_size": 1,
+  "phys_gpu": "0",
+  "gpu": "Tesla T4",
+  "torch": "2.13.0+cu130",
+  "status": "ok",
+  "optimizer_used": "torch.optim.AdamW",
+  "step_time_s": 1.3155015029999504,
+  "step_time_std_s": 0.010928157000080319,
+  "step_times_s": [
+    1.30457334599987,
+    1.3264296600000307
+  ],
+  "samples_per_s": 48.650647569805486,
+  "samples_per_s_per_gpu": 48.650647569805486,
+  "peak_mem_allocated_gb": 6.106814384460449,
+  "peak_mem_reserved_gb": 6.265625,
+  "gpu_monitor": {
+    "n_samples": 5,
+    "sm_clock_mean_mhz": 783.0,
+    "sm_clock_min_mhz": 585.0,
+    "temp_max_c": 73.0,
+    "power_mean_w": 56.82000000000001,
+    "util_mean_pct": 80.0
+  },
+  "wall_s": 16.361119270324707
+}

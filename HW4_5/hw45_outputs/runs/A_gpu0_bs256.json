@@ -1,0 +1,38 @@
+{
+  "config": {
+    "mode": "train",
+    "out": "/kaggle/working/hw45/runs/A_gpu0_bs256.json",
+    "data": "hw45_data.pt",
+    "batch_size": 256,
+    "accum": 1,
+    "epochs": 1,
+    "amp": false,
+    "grad_ckpt": false,
+    "optim": "adamw",
+    "steps": 3,
+    "warmup_steps": 1,
+    "no_sync": false,
+    "numel": 109484547
+  },
+  "world_size": 1,
+  "phys_gpu": "0",
+  "gpu": "Tesla T4",
+  "torch": "2.13.0+cu130",
+  "status": "oom",
+  "optimizer_used": "torch.optim.AdamW",
+  "effective_batch": 256,
+  "steps_per_epoch": 14,
+  "total_optimizer_steps": 14,
+  "error": "OutOfMemoryError: CUDA out of memory. Tried to allocate 384.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 288.81 MiB is free. Including non-PyTorch memory, this process has 14.28 GiB memory in use. Of the allocated memory 14.13 GiB is allocated by PyTorch, and 22.13 MiB is reserved by PyTorch but unallocat",
+  "peak_mem_allocated_gb": 14.13072919845581,
+  "peak_mem_reserved_gb": 14.24609375,
+  "gpu_monitor": {
+    "n_samples": 3,
+    "sm_clock_mean_mhz": 715.0,
+    "sm_clock_min_mhz": 675.0,
+    "temp_max_c": 72.0,
+    "power_mean_w": 56.026666666666664,
+    "util_mean_pct": 62.666666666666664
+  },
+  "wall_s": 13.439538955688477
+}

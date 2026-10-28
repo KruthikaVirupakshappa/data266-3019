@@ -1,0 +1,83 @@
+{
+  "config": {
+    "mode": "train",
+    "out": "/kaggle/working/hw45/runs/B_gpu0_ckpt_train.json",
+    "data": "hw45_data.pt",
+    "batch_size": 32,
+    "accum": 1,
+    "epochs": 4,
+    "amp": false,
+    "grad_ckpt": true,
+    "optim": "adamw",
+    "steps": 3,
+    "warmup_steps": 1,
+    "no_sync": false,
+    "numel": 109484547
+  },
+  "world_size": 1,
+  "phys_gpu": "0",
+  "gpu": "Tesla T4",
+  "torch": "2.13.0+cu130",
+  "status": "ok",
+  "optimizer_used": "torch.optim.AdamW",
+  "effective_batch": 32,
+  "steps_per_epoch": 110,
+  "total_optimizer_steps": 440,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.9671587736947196,
+      "val_loss": 0.7902704250017802,
+      "val_acc": 0.6493333333333333,
+      "test_acc": 0.6253333333333333,
+      "train_time_s": 104.07566728499978,
+      "samples_per_s": 33.62937842536848
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6855261881010873,
+      "val_loss": 0.7018319859504699,
+      "val_acc": 0.6733333333333333,
+      "test_acc": 0.6906666666666667,
+      "train_time_s": 102.84514782899987,
+      "samples_per_s": 34.031746503193645
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.4735348765850067,
+      "val_loss": 0.7671213316917419,
+      "val_acc": 0.6893333333333334,
+      "test_acc": 0.7053333333333334,
+      "train_time_s": 103.48327377999976,
+      "samples_per_s": 33.821890940953644
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.3436166924578803,
+      "val_loss": 0.8074433841705322,
+      "val_acc": 0.684,
+      "test_acc": 0.6986666666666667,
+      "train_time_s": 102.85523705900005,
+      "samples_per_s": 34.02840827630704
+    }
+  ],
+  "total_time_s": 461.06283685200015,
+  "train_time_s": 413.25932595299946,
+  "samples_per_s": 33.87703342862307,
+  "epoch_time_s": 103.31483148824987,
+  "best_epoch": 2,
+  "test_acc_best_epoch": 0.6906666666666667,
+  "test_acc_final": 0.6986666666666667,
+  "val_acc_best_epoch": 0.6733333333333333,
+  "peak_mem_allocated_gb": 2.084632396697998,
+  "peak_mem_reserved_gb": 2.392578125,
+  "gpu_monitor": {
+    "n_samples": 441,
+    "sm_clock_mean_mhz": 766.6326530612245,
+    "sm_clock_min_mhz": 555.0,
+    "temp_max_c": 81.0,
+    "power_mean_w": 65.42544217687076,
+    "util_mean_pct": 99.41723356009071
+  },
+  "wall_s": 473.0334622859955
+}
