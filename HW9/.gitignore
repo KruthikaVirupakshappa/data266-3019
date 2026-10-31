@@ -1,0 +1,2 @@
+# model checkpoints (~90 MB) are kept out of git
+*.pt

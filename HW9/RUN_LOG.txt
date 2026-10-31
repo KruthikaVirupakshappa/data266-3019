@@ -1,0 +1,358 @@
+==============================================================================
+RUN LOG — Virupakshappa_Kruthika_HW9.ipynb
+==============================================================================
+
+Environment (from notebook metadata and printed output):
+  Platform:     Google Colab, GPU runtime (metadata: gpuType=A100)
+  GPU:          NVIDIA A100-SXM4-80GB (printed by the setup cell)
+  Device:       cuda; U-Net training with bf16 autocast (USE_AMP=True), no GradScaler;
+                VAE encode/decode, test losses, sampling and evaluation in fp32 (TF32 matmuls)
+  PyTorch:      2.11.0+cu130
+  torchvision:  0.26.0+cu130
+  diffusers:    0.42.1 (installed with `pip -q install diffusers`, the only install)
+  VAE:          stabilityai/sd-vae-ft-mse, downloaded from the Hugging Face Hub (unauthenticated)
+  Random seed:  3019 (random / np.random / torch.manual_seed / torch.cuda.manual_seed_all;
+                fixed torch.Generator seeds for latent draws, training shuffles, test-loss
+                draws, starting noise and sampler noise)
+  Dataset:      FashionMNIST via torchvision.datasets.FashionMNIST
+                (60,000 train / 10,000 test; 28x28 grayscale, resized to 128x128, 3 channels,
+                scaled to [-1, 1] for the VAE)
+
+This log is generated directly from the stdout/stderr that Colab captured in each
+code cell's outputs during a single in-order, top-to-bottom execution (code cells
+ran with execution_count 1 through 28, 0 errors, no stack traces).
+
+Timestamps: Colab does not record per-cell wall-clock timestamps in the saved .ipynb,
+so none are available. The bracketed seconds at the end of each training-epoch line
+are seconds since training started, and the encode, training and sampling times are
+printed by the cells; together they serve as the timing record.
+
+Hugging Face download widgets and partial progress-bar lines are omitted. Figures are marked [figure] with the file
+that the same cell saved; outputs/ holds those files as downloaded from Colab.
+Nothing below was typed by hand.
+
+------------------------------------------------------------------------------
+
+[Cell execution_count=1]
+  source (first line): SID4         = 3019
+  [stdout] SID4=3019  SEED=3019  SLICE=19  HP_ID=1  CLS_A=9  CLS_B=4
+
+[Cell execution_count=2]
+  source (first line): !pip -q install diffusers
+
+[Cell execution_count=3]
+  source (first line): import os, time, json, math, random, copy
+  [stdout] torch 2.11.0+cu130 | torchvision 0.26.0+cu130 | diffusers 0.42.1
+  [stdout] device: cuda
+  [stdout] GPU: NVIDIA A100-SXM4-80GB
+
+[Cell execution_count=4]
+  source (first line): IMG_SIZE    = 128         # VAE input size -> 16x16 latent
+  [stdout] {'IMG_SIZE': 128, 'LAT_SIZE': 16, 'SCALE': 0.18215, 'VAE_ID': 'stabilityai/sd-vae-ft-mse', 'T': 1000, 'BETA_START': 0.0001, 'BETA_END': 0.02, 'P_UNCOND': 0.1, 'BASE_CH': 64, 'CH_MULT': (1, 2, 4), 'EMB_DIM': 256, 'DROPOUT': 0.1, 'EPOCHS': 50, 'LR': 2e-05, 'BATCH_SIZE': 128, 'GRAD_CLIP': 1.0, 'EMA_DECAY': 0.999, 'USE_AMP': True, 'W_GUIDE': 3.0, 'W_LIST': [0.0, 1.0, 3.0, 5.0], 'N_PER_CLASS': 100, 'CLF_EPOCHS': 5, 'SEED': 3019}
+
+[Cell execution_count=5]
+  source (first line): train_raw = torchvision.datasets.FashionMNIST("./data", train=True,  download=True)
+  [stderr] 100%|██████████| 26.4M/26.4M [00:00<00:00, 116MB/s]
+  [stderr] 100%|██████████| 29.5k/29.5k [00:00<00:00, 4.12MB/s]
+  [stderr] 100%|██████████| 4.42M/4.42M [00:00<00:00, 61.3MB/s]
+  [stderr] 100%|██████████| 5.15k/5.15k [00:00<00:00, 12.0MB/s]
+  [stdout] train (60000, 28, 28)  test (10000, 28, 28)  classes: ['T-shirt/top', 'Trouser', 'Pullover', 'Dress', 'Coat', 'Sandal', 'Shirt', 'Sneaker', 'Bag', 'Ankle boot']
+  [stdout] VAE input: (20, 3, 128, 128) range [-1.00, 1.00]
+  [figure] outputs/dataset_examples.png
+
+[Cell execution_count=6]
+  source (first line): vae = AutoencoderKL.from_pretrained(VAE_ID).to(device).eval()
+  [stderr] /usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  [stderr]   warnings.warn(
+  [stderr] Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  [stderr] WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  [stdout] VAE parameters: 83.7 M  (config scaling_factor = 0.18215)
+  [stdout] image  (1, 3, 128, 128)  = 49,152 values
+  [stdout] latent (1, 4, 16, 16)  = 1,024 values  (compression 48x)
+
+[Cell execution_count=7]
+  source (first line): cache_file = f"{CACHE_DIR}/latents_{IMG_SIZE}.pt"
+  [stdout] encoded 70,000 images in 76 s
+  [stdout] cached posterior mean: (60000, 4, 16, 16) (10000, 4, 16, 16)
+  [stdout] mean posterior std (unscaled): 0.0006   vs  mean |mu|: 5.7340
+
+[Cell execution_count=8]
+  source (first line): gen = torch.Generator(device=device).manual_seed(SEED)
+  [stdout] Test-set reconstruction (10,000 images):
+  [stdout]   MSE  RGB  [-1, 1], 128x128 vs VAE input        : 0.00062
+  [stdout]   MSE  gray [0, 1],  128x128 vs VAE input        : 0.00015
+  [stdout]   PSNR gray,         128x128                     : 38.67 dB
+  [stdout]   MSE  gray [0, 1],  28x28 vs original image     : 0.00285
+  [stdout]   (resize 28->128->28 alone, no VAE)             : 0.00256
+  [stdout]                 mean      max
+  [stdout] class
+  [stdout] Ankle boot   0.00014  0.00051
+  [stdout] Pullover     0.00016  0.00110
+  [stdout] Trouser      0.00012  0.00066
+  [stdout] Shirt        0.00018  0.00139
+  [stdout] Coat         0.00015  0.00062
+  [stdout] Sandal       0.00018  0.00087
+  [stdout] Sneaker      0.00013  0.00040
+  [stdout] Dress        0.00015  0.00138
+  [stdout] Bag          0.00016  0.00088
+  [stdout] T-shirt/top  0.00014  0.00076
+
+[Cell execution_count=9]
+  source (first line): # one test image per class (the SLICE image first), original vs reconstruction vs |difference|
+  [figure] outputs/vae_reconstruction.png
+
+[Cell execution_count=10]
+  source (first line): z0_train_once = sample_z0(MU_train, STD_train, torch.Generator(device=device).manual_seed(SEED + 1))
+  [stdout] scaled latents z0 = s * z (train set): overall mean -0.037, overall std 1.269
+  [stdout] unscaled latents: overall std 6.965  ->  1 / std = 0.1436 would give unit variance
+  [stdout]             mean    std    min    max
+  [stdout] channel 0 -0.111  1.158 -3.264  6.011
+  [stdout] channel 1 -1.253  1.381 -4.237  4.560
+  [stdout] channel 2  0.641  0.605 -4.382  2.475
+  [stdout] channel 3  0.574  0.713 -2.336  3.034
+  [figure] outputs/latent_statistics.png
+
+[Cell execution_count=11]
+  source (first line): betas      = torch.linspace(BETA_START, BETA_END, T, device=device)        # beta_1 ... beta_T
+  [stdout] t=   1  beta=0.00010  alpha_bar=0.99990  signal coef=0.9999  noise coef=0.0100  SNR= 9997.3408  SNR with latent std=16090.6465
+  [stdout] t= 200  beta=0.00406  alpha_bar=0.65904  signal coef=0.8118  noise coef=0.5839  SNR=    1.9329  SNR with latent std=    3.1110
+  [stdout] t= 500  beta=0.01004  alpha_bar=0.07859  signal coef=0.2803  noise coef=0.9599  SNR=    0.0853  SNR with latent std=    0.1373
+  [stdout] t= 800  beta=0.01602  alpha_bar=0.00153  signal coef=0.0391  noise coef=0.9992  SNR=    0.0015  SNR with latent std=    0.0025
+  [stdout] t=1000  beta=0.02000  alpha_bar=0.00004  signal coef=0.0064  noise coef=1.0000  SNR=    0.0000  SNR with latent std=    0.0001
+  [figure] outputs/noise_schedule.png
+
+[Cell execution_count=12]
+  source (first line): FWD_TS = [0, 200, 500, 800, 1000]
+  [figure] outputs/forward_diffusion.png
+  [stdout] std of z_t (SLICE image): [1.217, 1.137, 0.998, 0.98, 0.98]
+
+[Cell execution_count=13]
+  source (first line): class SinusoidalEmbedding(nn.Module):
+  [stdout] U-Net parameters: 11.29 M
+  [stdout] input (8, 4, 16, 16) -> output (8, 4, 16, 16) (conditional) | (8, 4, 16, 16) (null label)
+
+[Cell execution_count=14]
+  source (first line): def drop_labels(y, p=P_UNCOND):
+  [stdout] fraction of labels dropped in one pass over the training set: 0.1013
+
+[Cell execution_count=15]
+  source (first line): ema = copy.deepcopy(model).eval()
+  [stdout] before training: test loss 1.0000 (conditional), 1.0000 (unconditional)
+
+[Cell execution_count=16]
+  source (first line): if LOAD_CHECKPOINT and os.path.exists(CKPT_PATH):
+  [stdout] epoch  1  train 0.6864  test(EMA) cond 0.8995  uncond 0.8998  [22 s]
+  [stdout] epoch  2  train 0.2822  test(EMA) cond 0.6133  uncond 0.6144  [42 s]
+  [stdout] epoch  3  train 0.1729  test(EMA) cond 0.3737  uncond 0.3751  [63 s]
+  [stdout] epoch  4  train 0.1468  test(EMA) cond 0.2389  uncond 0.2401  [83 s]
+  [stdout] epoch  5  train 0.1377  test(EMA) cond 0.1742  uncond 0.1754  [104 s]
+  [stdout] epoch  6  train 0.1327  test(EMA) cond 0.1446  uncond 0.1460  [125 s]
+  [stdout] epoch  7  train 0.1279  test(EMA) cond 0.1309  uncond 0.1323  [145 s]
+  [stdout] epoch  8  train 0.1254  test(EMA) cond 0.1239  uncond 0.1253  [166 s]
+  [stdout] epoch  9  train 0.1245  test(EMA) cond 0.1199  uncond 0.1213  [186 s]
+  [stdout] epoch 10  train 0.1214  test(EMA) cond 0.1173  uncond 0.1186  [207 s]
+  [stdout] epoch 11  train 0.1206  test(EMA) cond 0.1153  uncond 0.1166  [227 s]
+  [stdout] epoch 12  train 0.1188  test(EMA) cond 0.1137  uncond 0.1150  [248 s]
+  [stdout] epoch 13  train 0.1180  test(EMA) cond 0.1124  uncond 0.1136  [268 s]
+  [stdout] epoch 14  train 0.1160  test(EMA) cond 0.1112  uncond 0.1124  [288 s]
+  [stdout] epoch 15  train 0.1149  test(EMA) cond 0.1102  uncond 0.1114  [309 s]
+  [stdout] epoch 16  train 0.1134  test(EMA) cond 0.1092  uncond 0.1104  [329 s]
+  [stdout] epoch 17  train 0.1123  test(EMA) cond 0.1083  uncond 0.1095  [350 s]
+  [stdout] epoch 18  train 0.1112  test(EMA) cond 0.1076  uncond 0.1087  [370 s]
+  [stdout] epoch 19  train 0.1117  test(EMA) cond 0.1068  uncond 0.1079  [391 s]
+  [stdout] epoch 20  train 0.1106  test(EMA) cond 0.1061  uncond 0.1072  [411 s]
+  [stdout] epoch 21  train 0.1112  test(EMA) cond 0.1055  uncond 0.1066  [432 s]
+  [stdout] epoch 22  train 0.1088  test(EMA) cond 0.1049  uncond 0.1060  [452 s]
+  [stdout] epoch 23  train 0.1098  test(EMA) cond 0.1044  uncond 0.1054  [472 s]
+  [stdout] epoch 24  train 0.1086  test(EMA) cond 0.1038  uncond 0.1049  [493 s]
+  [stdout] epoch 25  train 0.1073  test(EMA) cond 0.1034  uncond 0.1044  [514 s]
+  [stdout] epoch 26  train 0.1066  test(EMA) cond 0.1029  uncond 0.1039  [534 s]
+  [stdout] epoch 27  train 0.1060  test(EMA) cond 0.1024  uncond 0.1034  [555 s]
+  [stdout] epoch 28  train 0.1072  test(EMA) cond 0.1020  uncond 0.1030  [576 s]
+  [stdout] epoch 29  train 0.1062  test(EMA) cond 0.1016  uncond 0.1026  [596 s]
+  [stdout] epoch 30  train 0.1051  test(EMA) cond 0.1012  uncond 0.1022  [618 s]
+  [stdout] epoch 31  train 0.1042  test(EMA) cond 0.1009  uncond 0.1018  [639 s]
+  [stdout] epoch 32  train 0.1042  test(EMA) cond 0.1005  uncond 0.1015  [660 s]
+  [stdout] epoch 33  train 0.1062  test(EMA) cond 0.1002  uncond 0.1011  [681 s]
+  [stdout] epoch 34  train 0.1042  test(EMA) cond 0.0999  uncond 0.1008  [701 s]
+  [stdout] epoch 35  train 0.1034  test(EMA) cond 0.0995  uncond 0.1004  [722 s]
+  [stdout] epoch 36  train 0.1034  test(EMA) cond 0.0992  uncond 0.1001  [743 s]
+  [stdout] epoch 37  train 0.1040  test(EMA) cond 0.0989  uncond 0.0998  [764 s]
+  [stdout] epoch 38  train 0.1027  test(EMA) cond 0.0987  uncond 0.0995  [785 s]
+  [stdout] epoch 39  train 0.1016  test(EMA) cond 0.0984  uncond 0.0993  [806 s]
+  [stdout] epoch 40  train 0.1028  test(EMA) cond 0.0981  uncond 0.0990  [827 s]
+  [stdout] epoch 41  train 0.1010  test(EMA) cond 0.0979  uncond 0.0987  [848 s]
+  [stdout] epoch 42  train 0.1030  test(EMA) cond 0.0976  uncond 0.0985  [869 s]
+  [stdout] epoch 43  train 0.1011  test(EMA) cond 0.0974  uncond 0.0982  [889 s]
+  [stdout] epoch 44  train 0.1010  test(EMA) cond 0.0971  uncond 0.0980  [910 s]
+  [stdout] epoch 45  train 0.1017  test(EMA) cond 0.0969  uncond 0.0977  [931 s]
+  [stdout] epoch 46  train 0.1012  test(EMA) cond 0.0967  uncond 0.0975  [952 s]
+  [stdout] epoch 47  train 0.0998  test(EMA) cond 0.0964  uncond 0.0973  [973 s]
+  [stdout] epoch 48  train 0.1004  test(EMA) cond 0.0962  uncond 0.0971  [994 s]
+  [stdout] epoch 49  train 0.1008  test(EMA) cond 0.0960  uncond 0.0969  [1015 s]
+  [stdout] epoch 50  train 0.0993  test(EMA) cond 0.0958  uncond 0.0966  [1036 s]
+  [stdout] training time 17.3 min, 23,450 updates; saved ./outputs/ldm_cfg_fashionmnist.pt
+
+[Cell execution_count=17]
+  source (first line): fig, axes = plt.subplots(1, 2, figsize=(13, 3.6))
+  [figure] outputs/training_loss.png
+  [stdout]  epoch  train_loss  test_cond_ema  test_uncond_ema
+  [stdout]      1      0.6864         0.8995           0.8998
+  [stdout]      5      0.1377         0.1742           0.1754
+  [stdout]     10      0.1214         0.1173           0.1186
+  [stdout]     20      0.1106         0.1061           0.1072
+  [stdout]     30      0.1051         0.1012           0.1022
+  [stdout]     40      0.1028         0.0981           0.0990
+  [stdout]     50      0.0993         0.0958           0.0966
+
+[Cell execution_count=18]
+  source (first line): T_PROBE = list(range(0, T, 50)) + [T - 1]
+  [figure] outputs/loss_by_timestep.png
+  [stdout]    t   cond  uncond
+  [stdout]    1 0.9553  0.9562
+  [stdout]   51 0.4742  0.4756
+  [stdout]  201 0.1539  0.1550
+  [stdout]  501 0.0201  0.0211
+  [stdout]  801 0.0016  0.0019
+  [stdout] 1000 0.0010  0.0010
+
+[Cell execution_count=19]
+  source (first line): @torch.no_grad()
+
+[Cell execution_count=20]
+  source (first line): grid_labels = torch.arange(N_GRID, device=device) % NUM_CLASSES
+  [stdout] sampled 64 latents with w=3.0 in 10.2 s (1000 steps, 2 U-Net passes per step)
+  [stdout] final latents: (64, 4, 16, 16) std 1.267 (training latents: 1.269)
+  [stdout] decoded images: (64, 3, 128, 128)
+  [figure] outputs/cfg_grid_w3.png
+  [figure] outputs/cfg_grid_w3_plain.png
+
+[Cell execution_count=21]
+  source (first line): fig, axes = plt.subplots(NUM_CLASSES, len(SNAP_TS), figsize=(1.9 * len(SNAP_TS), 1.9 * NUM_CLASSES))
+  [figure] outputs/reverse_trajectory.png
+
+[Cell execution_count=22]
+  source (first line): class FashionCNN(nn.Module):
+  [stdout] classifier test accuracy (real 28x28 test images): 0.9198
+
+[Cell execution_count=23]
+  source (first line): def evaluate(x28, labels, name):
+  [stderr] /tmp/ipykernel_8032/215188790.py:42: LinAlgWarning: Matrix is singular. The result might be inaccurate or the array might not have a square root.
+  [stderr]   covmean = linalg.sqrtm(s1 @ s2)
+  [stdout] w=0: 32 s for 1000 samples
+  [stdout] w=1: 61 s for 1000 samples
+  [stdout] w=3: 61 s for 1000 samples
+  [stdout] w=5: 61 s for 1000 samples
+  [stdout]                                     n      FD  confident_pct  label_acc_pct  sec_per_1000
+  [stdout] set
+  [stdout] real (train, 1k)                 1000   42.46           73.9           92.2           NaN
+  [stdout] VAE recon (train, 1k)            1000   49.01           73.8           91.9           NaN
+  [stdout] LDM, w = 0                       1000  102.87           65.1           84.4         32.14
+  [stdout] LDM, w = 1                       1000   72.92           86.6           97.5         60.93
+  [stdout] LDM, w = 3                       1000   80.91           96.8          100.0         61.00
+  [stdout] LDM, w = 5                       1000   94.11           98.6          100.0         61.14
+  [stdout] LDM, unconditional (null label)  1000  165.84           51.1            NaN         32.11
+
+[Cell execution_count=24]
+  source (first line): # per-class label accuracy, and the class histogram of unconditional samples
+  [stdout] Label accuracy (%) by class, and the predicted-class distribution of unconditional samples (%):
+  [stdout]               w=0    w=1    w=3    w=5  uncond: % of samples
+  [stdout] T-shirt/top  84.0  100.0  100.0  100.0                   8.6
+  [stdout] Trouser      99.0  100.0  100.0  100.0                   7.0
+  [stdout] Pullover     93.0  100.0  100.0  100.0                  17.2
+  [stdout] Dress        90.0  100.0  100.0  100.0                  12.4
+  [stdout] Coat         65.0   93.0  100.0  100.0                   7.1
+  [stdout] Sandal       84.0  100.0  100.0  100.0                   6.6
+  [stdout] Shirt        55.0   83.0  100.0  100.0                   7.1
+  [stdout] Sneaker      79.0   99.0  100.0  100.0                   8.0
+  [stdout] Bag          96.0  100.0  100.0  100.0                   9.8
+  [stdout] Ankle boot   99.0  100.0  100.0  100.0                  16.2
+  [figure] outputs/guidance_sweep.png
+
+[Cell execution_count=25]
+  source (first line): cols = [f"w={w:g}" for w in W_LIST] + ["uncond"]
+  [figure] outputs/guidance_comparison.png
+  [figure] outputs/samples_by_class_w3.png
+  [figure] outputs/samples_uncond.png
+
+[Cell execution_count=26]
+  source (first line): def within_class_spread(x28, labels):
+  [stdout]                                     n      FD  confident_pct  label_acc_pct  sec_per_1000  within_class_spread
+  [stdout] set
+  [stdout] real (train, 1k)                 1000   42.46           73.9           92.2           NaN                22.03
+  [stdout] VAE recon (train, 1k)            1000   49.01           73.8           91.9           NaN                21.87
+  [stdout] LDM, w = 0                       1000  102.87           65.1           84.4         32.14                19.89
+  [stdout] LDM, w = 1                       1000   72.92           86.6           97.5         60.93                17.29
+  [stdout] LDM, w = 3                       1000   80.91           96.8          100.0         61.00                15.88
+  [stdout] LDM, w = 5                       1000   94.11           98.6          100.0         61.14                15.51
+  [stdout] LDM, unconditional (null label)  1000  165.84           51.1            NaN         32.11                  NaN
+
+[Cell execution_count=27]
+  source (first line): summary = {
+  [stdout] {
+  [stdout]   "U-Net parameters (M)": 11.29,
+  [stdout]   "latent shape": [
+  [stdout]     4,
+  [stdout]     16,
+  [stdout]     16
+  [stdout]   ],
+  [stdout]   "scaled latent std": 1.2687,
+  [stdout]   "recon MSE RGB [-1,1]": 0.00062,
+  [stdout]   "recon MSE gray [0,1]": 0.00015,
+  [stdout]   "recon PSNR gray (dB)": 38.67,
+  [stdout]   "recon MSE vs original 28x28 [0,1]": 0.00285,
+  [stdout]   "resize-only MSE 28x28 [0,1]": 0.00256,
+  [stdout]   "training time (min)": 17.3,
+  [stdout]   "updates": 23450,
+  [stdout]   "final train loss": 0.0993,
+  [stdout]   "final test loss cond (EMA)": 0.0958,
+  [stdout]   "final test loss uncond (EMA)": 0.0966,
+  [stdout]   "classifier test acc": 0.9198,
+  [stdout]   "64-grid sampling time (s)": 10.2
+  [stdout] }
+  [stdout]                                     n       FD  confident_pct  label_acc_pct  sec_per_1000  within_class_spread
+  [stdout] set
+  [stdout] real (train, 1k)                 1000   42.458           73.9           92.2           NaN               22.029
+  [stdout] VAE recon (train, 1k)            1000   49.006           73.8           91.9           NaN               21.868
+  [stdout] LDM, w = 0                       1000  102.872           65.1           84.4        32.140               19.894
+  [stdout] LDM, w = 1                       1000   72.922           86.6           97.5        60.930               17.287
+  [stdout] LDM, w = 3                       1000   80.915           96.8          100.0        60.998               15.880
+  [stdout] LDM, w = 5                       1000   94.106           98.6          100.0        61.143               15.511
+  [stdout] LDM, unconditional (null label)  1000  165.842           51.1            NaN        32.114                  NaN
+  [stdout] saved ./outputs/metrics.json
+
+[Cell execution_count=28]
+  source (first line): # bundle the figures and metrics for download (the checkpoint is left out to keep the zip small)
+  [stdout] -rw-r--r-- 1 root root 7.5M Oct 30 23:51 hw9_outputs.zip
+
+------------------------------------------------------------------------------
+
+Where each reported result comes from:
+  - Personal parameters (CLS_A = 9, CLS_B = 4)                   -> execution_count=1
+  - Environment, GPU                                             -> execution_count=3
+  - Configuration                                                -> execution_count=4
+  - FashionMNIST loaded; 60,000 / 10,000; VAE input shape        -> execution_count=5
+  - VAE loaded (83.7 M params); latent 4x16x16, 48x compression  -> execution_count=6
+  - Latent cache (70,000 images encoded in 76 s)                 -> execution_count=7
+  - Reconstruction MSE (RGB 0.00062, gray 0.00015, PSNR 38.67 dB,
+    vs original 28x28 0.00285, resize-only 0.00256), per class   -> execution_count=8,9
+  - Latent statistics (scaled std 1.269)                         -> execution_count=10
+  - Noise schedule, SNR table                                    -> execution_count=11
+  - Forward diffusion figure, t = 0/200/500/800/1000             -> execution_count=12
+  - U-Net: 11.29 M parameters, shape test                        -> execution_count=13
+  - Label-drop rate (0.1013)                                     -> execution_count=14
+  - Training, 50 epochs (17.3 min, 23,450 updates), final train
+    0.0993, final EMA test 0.0958 (cond) / 0.0966 (uncond)       -> execution_count=15,16,17
+  - Loss by timestep                                             -> execution_count=18
+  - 64-image CFG grid (w = 3), 10.2 s                            -> execution_count=20
+  - Reverse trajectory                                           -> execution_count=21
+  - Evaluation classifier (test acc 0.9198)                      -> execution_count=22
+  - Guidance sweep table (FD, confidence, label accuracy, time)  -> execution_count=23
+  - Per-class accuracy, unconditional class mix, sweep plot      -> execution_count=24
+  - Same-noise guidance comparison, sample grids                 -> execution_count=25
+  - Within-class spread                                          -> execution_count=26
+  - Summary, metrics.json                                        -> execution_count=27
+  - hw9_outputs.zip                                              -> execution_count=28
+
+Note: the checkpoint (ldm_cfg_fashionmnist.pt) was downloaded separately and is not
+tracked in git. The latent cache (./cache) and the dataset (./data) stayed on Colab.
