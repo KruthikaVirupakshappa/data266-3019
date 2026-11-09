@@ -1,0 +1,49 @@
+memory,qid,strategy,rerank,query,n_relevant,pool_R@20,P@3,R@3,P@5,R@5,P@10,R@10,RR,first_rel_rank
+none,C1-T2,fixed,False,Which topologies performed best?,8,0.375,0.6666666666666666,0.25,0.4,0.25,0.3,0.375,1.0,1.0
+none,C1-T2,fixed,True,Which topologies performed best?,8,0.375,0.6666666666666666,0.25,0.6,0.375,0.3,0.375,1.0,1.0
+none,C1-T2,semantic,False,Which topologies performed best?,4,0.5,0.6666666666666666,0.5,0.4,0.5,0.2,0.5,1.0,1.0
+none,C1-T2,semantic,True,Which topologies performed best?,4,0.5,0.6666666666666666,0.5,0.4,0.5,0.2,0.5,1.0,1.0
+none,C2-T2,fixed,False,Which filters are applied before detecting them?,2,1.0,0.3333333333333333,0.5,0.4,1.0,0.2,1.0,0.3333333333333333,3.0
+none,C2-T2,fixed,True,Which filters are applied before detecting them?,2,1.0,0.3333333333333333,0.5,0.4,1.0,0.2,1.0,0.3333333333333333,3.0
+none,C2-T2,semantic,False,Which filters are applied before detecting them?,1,1.0,0.3333333333333333,1.0,0.2,1.0,0.1,1.0,0.3333333333333333,3.0
+none,C2-T2,semantic,True,Which filters are applied before detecting them?,1,1.0,0.3333333333333333,1.0,0.2,1.0,0.1,1.0,0.3333333333333333,3.0
+none,C3-T2,fixed,False,What assumptions does the method make about the travellers?,19,0.631578947368421,0.6666666666666666,0.10526315789473684,0.8,0.21052631578947367,0.8,0.42105263157894735,1.0,1.0
+none,C3-T2,fixed,True,What assumptions does the method make about the travellers?,19,0.631578947368421,1.0,0.15789473684210525,0.8,0.21052631578947367,0.9,0.47368421052631576,1.0,1.0
+none,C3-T2,semantic,False,What assumptions does the method make about the travellers?,14,0.9285714285714286,0.6666666666666666,0.14285714285714285,0.8,0.2857142857142857,0.7,0.5,1.0,1.0
+none,C3-T2,semantic,True,What assumptions does the method make about the travellers?,14,0.9285714285714286,1.0,0.21428571428571427,1.0,0.35714285714285715,0.8,0.5714285714285714,1.0,1.0
+none,C4-T2,fixed,False,What extra resources does the scheme need?,8,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+none,C4-T2,fixed,True,What extra resources does the scheme need?,8,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+none,C4-T2,semantic,False,What extra resources does the scheme need?,5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+none,C4-T2,semantic,True,What extra resources does the scheme need?,5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,
+concat,C1-T2,fixed,False,How are network-on-chip architectures used to build flexible turbo decoders? Which topologies performed best?,8,1.0,1.0,0.375,0.8,0.5,0.5,0.625,1.0,1.0
+concat,C1-T2,fixed,True,How are network-on-chip architectures used to build flexible turbo decoders? Which topologies performed best?,8,1.0,0.6666666666666666,0.25,0.8,0.5,0.7,0.875,0.5,2.0
+concat,C1-T2,semantic,False,How are network-on-chip architectures used to build flexible turbo decoders? Which topologies performed best?,4,1.0,0.6666666666666666,0.5,0.4,0.5,0.3,0.75,1.0,1.0
+concat,C1-T2,semantic,True,How are network-on-chip architectures used to build flexible turbo decoders? Which topologies performed best?,4,1.0,0.6666666666666666,0.5,0.6,0.75,0.4,1.0,0.5,2.0
+concat,C2-T2,fixed,False,What is the goal of automatically annotating axoplasmic reticula in neural electron microscopy data? Which filters are applied before detecting them?,2,1.0,0.0,0.0,0.2,0.5,0.2,1.0,0.2,5.0
+concat,C2-T2,fixed,True,What is the goal of automatically annotating axoplasmic reticula in neural electron microscopy data? Which filters are applied before detecting them?,2,1.0,0.3333333333333333,0.5,0.4,1.0,0.2,1.0,0.3333333333333333,3.0
+concat,C2-T2,semantic,False,What is the goal of automatically annotating axoplasmic reticula in neural electron microscopy data? Which filters are applied before detecting them?,1,1.0,0.0,0.0,0.0,0.0,0.1,1.0,0.16666666666666666,6.0
+concat,C2-T2,semantic,True,What is the goal of automatically annotating axoplasmic reticula in neural electron microscopy data? Which filters are applied before detecting them?,1,1.0,0.3333333333333333,1.0,0.2,1.0,0.1,1.0,0.3333333333333333,3.0
+concat,C3-T2,fixed,False,How is the origin-destination matrix of public transport passengers estimated? What assumptions does the method make about the travellers?,19,0.5789473684210527,0.3333333333333333,0.05263157894736842,0.4,0.10526315789473684,0.4,0.21052631578947367,0.3333333333333333,3.0
+concat,C3-T2,fixed,True,How is the origin-destination matrix of public transport passengers estimated? What assumptions does the method make about the travellers?,19,0.5789473684210527,0.3333333333333333,0.05263157894736842,0.6,0.15789473684210525,0.7,0.3684210526315789,0.3333333333333333,3.0
+concat,C3-T2,semantic,False,How is the origin-destination matrix of public transport passengers estimated? What assumptions does the method make about the travellers?,14,0.7142857142857143,0.6666666666666666,0.14285714285714285,0.4,0.14285714285714285,0.5,0.35714285714285715,1.0,1.0
+concat,C3-T2,semantic,True,How is the origin-destination matrix of public transport passengers estimated? What assumptions does the method make about the travellers?,14,0.7142857142857143,0.6666666666666666,0.14285714285714285,0.6,0.21428571428571427,0.6,0.42857142857142855,0.5,2.0
+concat,C4-T2,fixed,False,How can quantum error correction handle fully correlated noise? What extra resources does the scheme need?,8,1.0,0.6666666666666666,0.25,0.6,0.375,0.6,0.75,1.0,1.0
+concat,C4-T2,fixed,True,How can quantum error correction handle fully correlated noise? What extra resources does the scheme need?,8,1.0,1.0,0.375,0.8,0.5,0.6,0.75,1.0,1.0
+concat,C4-T2,semantic,False,How can quantum error correction handle fully correlated noise? What extra resources does the scheme need?,5,1.0,0.3333333333333333,0.2,0.6,0.6,0.5,1.0,0.3333333333333333,3.0
+concat,C4-T2,semantic,True,How can quantum error correction handle fully correlated noise? What extra resources does the scheme need?,5,1.0,1.0,0.6,0.8,0.8,0.4,0.8,1.0,1.0
+rewrite,C1-T2,fixed,False,Which network-on-chip (NoC) topologies perform best for flexible multi-ASIP turbo decoder architectures?,8,1.0,1.0,0.375,0.8,0.5,0.5,0.625,1.0,1.0
+rewrite,C1-T2,fixed,True,Which network-on-chip (NoC) topologies perform best for flexible multi-ASIP turbo decoder architectures?,8,1.0,0.6666666666666666,0.25,0.8,0.5,0.6,0.75,1.0,1.0
+rewrite,C1-T2,semantic,False,Which network-on-chip (NoC) topologies perform best for flexible multi-ASIP turbo decoder architectures?,4,1.0,0.6666666666666666,0.5,0.4,0.5,0.4,1.0,0.5,2.0
+rewrite,C1-T2,semantic,True,Which network-on-chip (NoC) topologies perform best for flexible multi-ASIP turbo decoder architectures?,4,1.0,0.3333333333333333,0.25,0.4,0.5,0.3,0.75,0.5,2.0
+rewrite,C2-T2,fixed,False,What filters are applied to neural electron microscopy data before detecting axoplasmic reticula?,2,1.0,0.0,0.0,0.2,0.5,0.2,1.0,0.2,5.0
+rewrite,C2-T2,fixed,True,What filters are applied to neural electron microscopy data before detecting axoplasmic reticula?,2,1.0,0.6666666666666666,1.0,0.4,1.0,0.2,1.0,1.0,1.0
+rewrite,C2-T2,semantic,False,What filters are applied to neural electron microscopy data before detecting axoplasmic reticula?,1,1.0,0.0,0.0,0.2,1.0,0.1,1.0,0.2,5.0
+rewrite,C2-T2,semantic,True,What filters are applied to neural electron microscopy data before detecting axoplasmic reticula?,1,1.0,0.3333333333333333,1.0,0.2,1.0,0.1,1.0,1.0,1.0
+rewrite,C3-T2,fixed,False,What assumptions about travellers are made by the multivariate approach for estimating public transport origin-destination matrices using eigenvector-based parameter reduction and maximum likelihood estimation?,19,0.631578947368421,0.3333333333333333,0.05263157894736842,0.4,0.10526315789473684,0.4,0.21052631578947367,0.5,2.0
+rewrite,C3-T2,fixed,True,What assumptions about travellers are made by the multivariate approach for estimating public transport origin-destination matrices using eigenvector-based parameter reduction and maximum likelihood estimation?,19,0.631578947368421,0.6666666666666666,0.10526315789473684,0.8,0.21052631578947367,0.5,0.2631578947368421,1.0,1.0
+rewrite,C3-T2,semantic,False,What assumptions about travellers are made by the multivariate approach for estimating public transport origin-destination matrices using eigenvector-based parameter reduction and maximum likelihood estimation?,14,0.8571428571428571,0.6666666666666666,0.14285714285714285,0.4,0.14285714285714285,0.4,0.2857142857142857,0.5,2.0
+rewrite,C3-T2,semantic,True,What assumptions about travellers are made by the multivariate approach for estimating public transport origin-destination matrices using eigenvector-based parameter reduction and maximum likelihood estimation?,14,0.8571428571428571,0.3333333333333333,0.07142857142857142,0.6,0.21428571428571427,0.7,0.5,0.5,2.0
+rewrite,C4-T2,fixed,False,What extra resources are required for quantum error correction schemes that handle fully correlated noise using n-qubit codewords?,8,1.0,0.3333333333333333,0.125,0.4,0.25,0.6,0.75,0.3333333333333333,3.0
+rewrite,C4-T2,fixed,True,What extra resources are required for quantum error correction schemes that handle fully correlated noise using n-qubit codewords?,8,1.0,1.0,0.375,1.0,0.625,0.6,0.75,1.0,1.0
+rewrite,C4-T2,semantic,False,What extra resources are required for quantum error correction schemes that handle fully correlated noise using n-qubit codewords?,5,1.0,0.3333333333333333,0.2,0.6,0.6,0.5,1.0,0.3333333333333333,3.0
+rewrite,C4-T2,semantic,True,What extra resources are required for quantum error correction schemes that handle fully correlated noise using n-qubit codewords?,5,1.0,1.0,0.6,0.8,0.8,0.5,1.0,1.0,1.0

@@ -1,0 +1,17 @@
+qid,gold_doc,paper,#relevant (fixed),#relevant (semantic),#chunks in paper (fixed),#chunks in paper (semantic)
+Q1,7,synaptic memory is considered to be the main element respons,14,9,22,16
+Q2,57,the sunspot number varies roughly periodically with time.,2,2,13,14
+Q3,72,an important concern in the application of gamma-ray bursts ,21,15,39,29
+Q4,6,we report on strong enhancement of mid-infrared second harmo,3,2,15,14
+Q5,37,we report on an easy-to-evaluate expression for the predicti,4,3,6,6
+Q6,40,making online resources more accessible to physically challe,7,5,17,14
+Q7,27,matched-filtering for the identification of compact object m,20,14,41,35
+Q8,0,additive models play an important role in semiparametric sta,17,13,26,23
+C1-T1,99,this work proposes a general framework for the design and si,8,8,15,13
+C1-T2,99,this work proposes a general framework for the design and si,8,4,15,13
+C2-T1,67,"* _ abstract _: * in this paper, we present a new pipeline w",6,6,6,6
+C2-T2,67,"* _ abstract _: * in this paper, we present a new pipeline w",2,1,6,6
+C3-T1,32,the estimation of the number of passengers with the identica,15,9,40,36
+C3-T2,32,the estimation of the number of passengers with the identica,19,14,40,36
+C4-T1,28,we investigate an efficient quantum error correction of a fu,6,5,14,13
+C4-T2,28,we investigate an efficient quantum error correction of a fu,8,5,14,13

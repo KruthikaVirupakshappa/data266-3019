@@ -1,0 +1,10 @@
+,A: fixed,B: semantic
+chunks,3902.0,3274.0
+chunks / paper (mean),39.0,32.7
+chars mean,984.7,946.7
+chars median,996.0,922.5
+chars std,73.7,394.4
+chars min,206.0,103.0
+chars max,1000.0,1687.0
+% ending on sentence boundary,6.4,98.5
+total chars indexed,3842388.0,3099552.0
