@@ -1,0 +1,64 @@
+{
+  "model": "openai/clip-vit-base-patch32",
+  "best_prompt_strategy": "18-template ensemble",
+  "accuracy_by_model_and_prompt": [
+    {
+      "model": "openai/clip-vit-base-patch32",
+      "prompt strategy": "class name only",
+      "n_templates": 1,
+      "top1_acc": 0.8736,
+      "top5_acc": 0.9915
+    },
+    {
+      "model": "openai/clip-vit-base-patch32",
+      "prompt strategy": "single template",
+      "n_templates": 1,
+      "top1_acc": 0.8833,
+      "top5_acc": 0.9925
+    },
+    {
+      "model": "openai/clip-vit-base-patch32",
+      "prompt strategy": "18-template ensemble",
+      "n_templates": 18,
+      "top1_acc": 0.8983,
+      "top5_acc": 0.9963
+    },
+    {
+      "model": "openai/clip-vit-large-patch14",
+      "prompt strategy": "class name only",
+      "n_templates": 1,
+      "top1_acc": 0.9143,
+      "top5_acc": 0.9922
+    },
+    {
+      "model": "openai/clip-vit-large-patch14",
+      "prompt strategy": "single template",
+      "n_templates": 1,
+      "top1_acc": 0.9517,
+      "top5_acc": 0.9953
+    },
+    {
+      "model": "openai/clip-vit-large-patch14",
+      "prompt strategy": "18-template ensemble",
+      "n_templates": 18,
+      "top1_acc": 0.9557,
+      "top5_acc": 0.9963
+    }
+  ],
+  "per_class_accuracy_best": {
+    "airplane": 0.915,
+    "automobile": 0.943,
+    "bird": 0.891,
+    "cat": 0.852,
+    "deer": 0.824,
+    "dog": 0.874,
+    "frog": 0.817,
+    "horse": 0.975,
+    "ship": 0.954,
+    "truck": 0.938
+  },
+  "part1_retrieval_main_caption": {
+    "precision@100": 0.74,
+    "roc_auc": 0.9609
+  }
+}

@@ -1,0 +1,7 @@
+model,prompt strategy,n_templates,top1_acc,top5_acc
+openai/clip-vit-base-patch32,class name only,1,0.8736,0.9915
+openai/clip-vit-base-patch32,single template,1,0.8833,0.9925
+openai/clip-vit-base-patch32,18-template ensemble,18,0.8983,0.9963
+openai/clip-vit-large-patch14,class name only,1,0.9143,0.9922
+openai/clip-vit-large-patch14,single template,1,0.9517,0.9953
+openai/clip-vit-large-patch14,18-template ensemble,18,0.9557,0.9963

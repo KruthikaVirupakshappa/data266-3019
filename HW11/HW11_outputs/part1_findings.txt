@@ -1,0 +1,7 @@
+Score range: every cosine similarity to “a photo of a dog.” lies in a narrow band [0.155, 0.283] (std 0.025). Absolute CLIP cosines are small; what carries information is the *ranking*, which is why CLIP multiplies by logit_scale=100 before the softmax.
+Dog images rank #1 of 10 classes by mean similarity: mean cosine 0.258 vs 0.213 averaged over the other 9 classes (gap +0.046).
+Retrieval quality: Precision@100 = 0.74 and ROC-AUC = 0.961. The top-100 list contains: dog 74, cat 13, deer 6, bird 4, horse 2, frog 1.
+Most dog-like non-dog class: cat (mean 0.238); least dog-like: ship (mean 0.191). Mean score of the other animal classes 0.227 vs vehicle classes 0.195.
+Across all 10 class captions, ROC-AUC ranges from 0.958 (a photo of a cat.) to 0.994 (a photo of a ship.); 10/10 captions have their own class as the highest-scoring class on average.
+Super-category captions: “a photo of an animal.” gives animal images mean 0.242 vs vehicle images 0.208; “a photo of a vehicle.” gives vehicles 0.232 vs animals 0.205 — CLIP also understands the broader concept, not only the exact class word.
+The image-quality caption “a blurry low-resolution photo.” has mean cosine 0.245, compared with 0.258 for the matching class caption: CLIP also encodes style/quality, and upsampled 32×32 CIFAR images do look blurry to it.

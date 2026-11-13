@@ -1,0 +1,62 @@
+==============================================================================
+RUN LOG — Virupakshappa_Kruthika_HW11.ipynb
+==============================================================================
+
+Environment (from printed output):
+  Platform:     Google Colab, GPU runtime
+  GPU:          NVIDIA A100-SXM4-40GB (cuda)
+  torch:        2.14.1+cu130
+  Libraries:    torchvision 0.29.1+cu130, transformers 5.22.1, scikit-learn 1.6.1
+  Models:       openai/clip-vit-base-patch32 (main), openai/clip-vit-large-patch14 (extension)
+  Seed:         3019
+
+------------------------------------------------------------------------------
+Before the run (local preparation)
+------------------------------------------------------------------------------
+- Read Homework 11.pdf and both demo notebooks. Demo_11_CLIP (one FashionMNIST
+  image vs 10 prompts) was the starting point. The knowledge-distillation demo
+  is not part of the HW11 requirements and is not used.
+- Ran every code cell end to end on a laptop CPU (transformers 5.17) with a
+  small randomly initialized CLIP and 1,000 random 32x32 images in place of
+  CIFAR-10, to catch code errors before using GPU time. All cells passed. The
+  sanity check confirmed that the embedding helpers work with the transformers
+  5.x get_image_features / get_text_features API.
+- That smoke run showed the top-20 / bottom-20 grids had second-row titles
+  overlapping the first-row images. Row height was increased from 2.1 to 2.6
+  before the real run.
+
+------------------------------------------------------------------------------
+Run (Colab, A100) — single full run, no errors
+------------------------------------------------------------------------------
+Load:         ViT-B/32, 151.3M params, projection dim 512, logit_scale 100.0
+Data:         CIFAR-10 test, 10,000 images, 1,000 per class
+Sanity check: 100*cos vs logits_per_image -> max |diff| 0.0138 (fp16),
+              same argmax for all 8 images
+Part 1:       1,000 images (100/class) embedded in 1.0 s; 13 captions
+              main caption "a photo of a dog.": cos 0.155 - 0.283
+              dog class mean 0.258 (rank 1/10); P@100 0.74; ROC-AUC 0.961
+              all 10 class captions rank their own class first on average
+Part 2:       10,000 images embedded in 8.6 s
+              top-1: name only 87.36% | single template 88.33% |
+                     18-template ensemble 89.83% (top-5 99.63%)
+              per-class (ensemble): horse 97.5% ... frog 81.7%
+              top confusion: deer -> horse (121)
+Extension:    ViT-L/14, 10,000 images embedded in 19.7 s
+              top-1: name only 91.43% | single 95.17% | ensemble 95.57%
+Outputs:      23 files in HW11_outputs/ (plots, CSVs, findings, metrics.json,
+              test_image_embeddings_b32.pt)
+
+Warnings seen (harmless):
+- "You are sending unauthenticated requests to the HF Hub" (no HF_TOKEN set;
+  public checkpoints download fine).
+
+------------------------------------------------------------------------------
+After the run
+------------------------------------------------------------------------------
+- Checked the plots (top-20, confusion matrices, B/32 vs L/14 comparison).
+  All render correctly.
+- Replaced the two hedged "Interpretation" markdown cells (written before the
+  run) with conclusions based on the actual numbers. Only markdown changed;
+  no code was re-run.
+- Wrote README.md, METRICS.md, RUN_LOG.txt and AI_USE.md from the notebook
+  outputs and HW11_outputs/*.csv.

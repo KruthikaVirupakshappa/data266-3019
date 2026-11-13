@@ -1,0 +1,5 @@
+Zero-shot top-1 accuracy of openai/clip-vit-base-patch32 on the 10,000 CIFAR-10 test images: class name only 87.36%, single template 88.33%, 18-template ensemble 89.83% (top-5 with 18-template ensemble: 99.63%). Random guessing would give 10%.
+Prompt engineering: adding the template 'a photo of a {}.' changes accuracy by +0.97 points over the bare class name, and the 18-template ensemble by +2.47 points.
+Easiest classes (18-template ensemble): horse 97.5%, ship 95.4%, automobile 94.3%; hardest: frog 81.7%, deer 82.4%, cat 85.2%.
+Most frequent confusions: deer → horse (121 images, 12.1% of deer); cat → dog (80 images, 8.0% of cat); dog → cat (63 images, 6.3% of dog).
+ViT-L/14 with 18-template ensemble: 95.57% top-1 (+5.74 points vs ViT-B/32).
