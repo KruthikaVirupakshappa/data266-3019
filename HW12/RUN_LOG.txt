@@ -1,0 +1,114 @@
+==============================================================================
+RUN LOG — Virupakshappa_Kruthika_HW12.ipynb
+==============================================================================
+
+Environment (from printed output):
+  Platform:     Google Colab, GPU runtime
+  GPU:          NVIDIA A100-SXM4-40GB (cuda)
+  torch:        2.14.1+cu130
+  Libraries:    transformers 5.22.1, datasets 5.2.0, gptqmodel 7.10.0,
+                optimum 2.3.0, Triton 3.8.0
+  Models:       Qwen/Qwen2.5-1.5B-Instruct @ 989aa7980e4cf806f80c7fef2b1adb7bc71aa306
+                teacher_model (BERT-base, AG News; provided, loaded locally)
+                distilbert/distilbert-base-uncased @ 12040accade4e8a0f71eabdb258fecc2e7e948be
+  Seed:         3019 (SID4 = 3019, HP_ID = 1)
+
+------------------------------------------------------------------------------
+Before the run (local preparation)
+------------------------------------------------------------------------------
+- Read Homework 12.pdf. The PDF does not name the GPTQ base LLM; the HW11
+  demos and the Demo 12 notebooks (agents, function calling, memory, LangGraph)
+  do not use one either. Chose Qwen/Qwen2.5-1.5B-Instruct (used in HW4.5) and
+  pinned its Hub commit.
+- Checked package compatibility: transformers' GPTQ path needs optimum
+  (>= 1.24) and gptqmodel (>= 1.4.3). gptqmodel 7.11+ requires torch >= 2.15;
+  7.10.0 is the newest release that supports Colab's torch 2.14. All gptqmodel
+  releases are source-only, so kernels may compile at install time.
+- The teacher_model Google Drive link requires an SJSU sign-in, so the notebook
+  locates the teacher in /content or the mounted Drive (folder, .zip or .7z).
+- Ran the whole notebook on a laptop CPU (torch 2.13, transformers 5.17) in a
+  SMOKE mode with tiny randomly initialized Qwen2 / BERT / DistilBERT models
+  and small data subsets. GPTQ itself was skipped (needs CUDA). Issues found
+  and fixed before the real run:
+    * the fixed latency-prompt slice of the test text was empty when the text
+      was shorter than the offset -> offsets are now clamped;
+    * the teacher's accuracy was printed before the label-order check was
+      applied -> the column reordering is now applied inside the measurement;
+    * evaluation used bf16 autocast on GPU -> all evaluation and teacher logits
+      now run in fp32 so sweep accuracies and Table HW12.2 agree;
+    * IN_COLAB was only defined in the install cell -> also defined in the
+      setup cell, so the install cell can be skipped after a restart.
+- Ran the training loop with a higher learning rate on the tiny student to
+  confirm it learns (validation accuracy 25 % -> 65-68 % in 4 epochs) and that
+  best-run selection, run reuse and checkpoint reload work.
+
+------------------------------------------------------------------------------
+Colab preparation
+------------------------------------------------------------------------------
+- drive.mount() failed with "credential propagation was unsuccessful": the
+  teacher was in a different Google account from the one running Colab.
+  teacher_model.7z (383 MB) was downloaded and uploaded to the Colab
+  account's My Drive. Added .7z extraction to the notebook (7z, or py7zr as
+  a fallback) and confirmed with a separate check cell that the folder
+  contains config.json, model.safetensors and the tokenizer files.
+- The install printed pip dependency warnings (google-colab/requests,
+  ydf/protobuf, gradio/pillow, numba/numpy, cudf/pyarrow). None of those
+  packages are used. Restarted the session because numpy/pyarrow had been
+  upgraded underneath the running kernel.
+- The setup cell failed with
+      AttributeError: module 'optimum' has no attribute '__version__'
+  (optimum 2.x has no __version__). Replaced it with
+  importlib.metadata.version("optimum"). The local smoke test had not caught
+  this because gptqmodel was not installed there, so that branch never ran.
+
+------------------------------------------------------------------------------
+Run (Colab, A100) — single full run, no cell errors
+------------------------------------------------------------------------------
+Setup:        GPTQ usable: True; torch 2.14.1 unchanged by the install
+Wikitext-2:   test 299,078 tokens; train 2,518,423 tokens; 128 x 512 calib
+Base fp16:    PPL 8.539 (loss 2.1446) | gen p50/p95 2134.0/2160.8 ms |
+              peak 3.27 GB | disk 3,087 MB
+GPTQ:         JIT kernels compiled on first use: GPTQ block 35 s,
+              ExLlamaV2 52 s, pack_block_cpu 28 s, Marlin fp16 202 s.
+              Packing kernel TritonV2Linear; quantization 3.5 min,
+              peak 4.76 GB. Reloaded with MarlinLinear.
+              PPL 9.051 (loss 2.2029) | gen p50/p95 2992.2/3041.0 ms |
+              peak 1.32 GB | disk 1,150 MB
+Teacher:      extracted from MyDrive/teacher_model.7z (archive also contains
+              a harmless __MACOSX folder); 12 layers, 109.5 M params;
+              label order identity; test acc 0.9443; train acc 0.9895;
+              logits for 120,000 training samples in 75 s
+Students:     7 runs x 3,564 steps, 2.0-2.1 min each
+              T sweep (a=0.5) val: 0.9548 / 0.9550 / 0.9570 / 0.9580
+              -> best T = 10
+              alpha sweep (T=10) val: 0.9560 / 0.9580 / 0.9568 -> best a = 0.5
+              CE only: val 0.9562, test 0.9470
+Table HW12.2: teacher 0.9443, 8.44/9.01 ms, 0.461 GB, 438 MB
+              student 0.9449, 4.19/4.52 ms, 0.291 GB, 268 MB
+Per class:    Business degrades most (-1.21 pts); 57 teacher-right /
+              student-wrong items (42 -> Sci/Tech, 15 -> World)
+
+Warnings seen (harmless):
+- "You are sending unauthenticated requests to the HF Hub" (no HF_TOKEN;
+  public checkpoints download fine).
+- torch/_pytree "register_constant() on Enum subclasses is deprecated"
+  (raised by torchao on import).
+- GPT-QModel "Python GIL is enabled" (only relevant to multi-GPU / MoE
+  quantization) and its automatic PYTORCH_ALLOC_CONF setting.
+
+------------------------------------------------------------------------------
+After the run
+------------------------------------------------------------------------------
+- Checked all figures (GPTQ comparison, latency histogram, teacher softening,
+  temperature sweep, alpha-sweep losses, per-class accuracy and confusion
+  matrices). All render correctly.
+- Replaced the three placeholder markdown cells (Part 1 findings, Part 2
+  findings with the five-example analysis, Section 3 comparison) with
+  conclusions based on the actual numbers. Only markdown changed; no code
+  was re-run, and code cells and outputs are byte-identical to the run.
+- Checked the size result against the architecture: 681 MB of 4-bit linear
+  layers + 467 MB fp16 tied embedding = 1,147 MB (measured 1,150 MB).
+- The CSV / JSON files the notebook wrote to /content/HW12_outputs were not
+  downloaded from Colab. HW12_outputs/ holds the six figures, extracted from
+  the executed notebook's embedded outputs. README.md and METRICS.md were
+  written from the notebook's printed outputs.
